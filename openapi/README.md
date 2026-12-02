@@ -47,9 +47,9 @@ backups.
 
   | Scope | Allows |
   |---|---|
-  | `files` | the S3 API, and reading objects' records |
+  | `files` | the S3 API (its bucket configuration writes need `admin` too), and reading objects' records |
   | `fields` | borrowing data keys and index keys, sealing and opening values |
-  | `admin` | organisations, subjects, buckets, retention, access keys |
+  | `admin` | organisations, subjects, buckets (through the S3 API too: creating, deleting, and writing a bucket's versioning, object lock, lifecycle and CORS), retention, access keys |
   | `audit` | reading and exporting the audit log |
   | `erase` | erasing a subject or an organisation |
 

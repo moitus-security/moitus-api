@@ -55,7 +55,9 @@ limit (900 seconds by default, a setting of at most 3,600): a longer one is refu
 ## Access keys
 
 Each access key belongs to an account or to one of its organisations, is `test` or `live`, and has
-scopes. The S3 API needs the `files` scope; a key may also be limited to some buckets. A key sees
+scopes. The S3 API needs the `files` scope; a bucket's configuration writes (`CreateBucket`,
+`DeleteBucket`, and putting its versioning, object lock, lifecycle or CORS) need `admin` as well,
+and are refused without it (`403 AccessDenied`). A key may also be limited to some buckets. A key sees
 only its own environment's buckets, and only its organisation's (an account's key, every
 organisation of the account). An access key id is `MOL` (live) or `MOT` (test) and 17 more
 characters of `A-Z` and `2-7`: 20 in all, as S3 libraries expect.
