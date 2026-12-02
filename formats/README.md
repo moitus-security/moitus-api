@@ -91,8 +91,11 @@ fields the same way.
 
 `vectors/*.json` are written by `reference/` (`go run ./formats/reference` from the repository's
 root), a plain transcription of these documents that exists only to produce them;
-`go test ./...` checks that the committed vectors are what it produces. An implementation is
-written against the documents and tested against the vectors, never against `reference/`. Every
+`go test ./...` checks that the committed vectors are what it produces. Go tests read them from
+the package `github.com/moitus-security/moitus-api/formats/vectors` (`vectors.Files`, the same
+files embedded), pinned to a version of this repository; other languages read the files. An
+implementation is written against the documents and tested against the vectors, never against
+`reference/`. Every
 key in the vectors is a test key and seals nothing real.
 
 | File | Holds |
