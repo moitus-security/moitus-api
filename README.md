@@ -40,7 +40,7 @@ for as long as moitus serves that version.
 
 ## Status
 
-Version 1 is agreed. moitus's core and its libraries are built against it; nothing is published
+Version 1 is agreed. moitus's core and its libraries are built against it; no version is released
 until moitus's first release.
 
 Licensed under the [Apache License 2.0](LICENSE).

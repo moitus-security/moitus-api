@@ -1506,17 +1506,27 @@ components:
 
     AuditType:
       type: string
+      description: |
+        What an entry records. data_key.store is a data key made to seal a stored object;
+        key.rotate a key's rotation; object.hold and object.release an object version kept after
+        its subject's erasure, under retention or a legal hold, and its release; organisation.join
+        an organisation's keys made in a region other than its home. Version 1 may add types: a
+        client treats one it does not know as an event it does not show.
       enum:
         - subject.create
         - data_key.lend
+        - data_key.store
         - data_key.open
         - index_key.lend
+        - key.rotate
         - value.seal
         - value.open
         - object.write
         - object.read
         - object.delete
         - object.presigned
+        - object.hold
+        - object.release
         - object.retention
         - object.legal_hold
         - object.expire
@@ -1526,6 +1536,7 @@ components:
         - access_key.create
         - access_key.revoke
         - organisation.create
+        - organisation.join
         - organisation.update
         - erasure.subject
         - erasure.organisation
