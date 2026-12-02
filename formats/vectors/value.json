@@ -1,0 +1,278 @@
+{
+  "valid": [
+    {
+      "description": "a phone number of a subject",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "value_key": "b13799dc095ab0f660ebd74f701e25ca77a51fd843c2bb78f14863d3faa5527e",
+      "nonce": "60388084e08f5dea212fdf05",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "plaintext": "2b31203535352030313030",
+      "aad": "00106d6f697475732d62696e64696e672f31000576616c75650002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64000e70617469656e74732e70686f6e654d56010275736388d40c4a12b8f36810a190871aeb08",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "sealed_text": "TVYBAnVzY4jUDEoSuPNoEKGQhxrrCGA4gITgj13qIS_fBQKdxGh59F0fcRKb6jp2BtA44l2wdlvLMtJaSg"
+    },
+    {
+      "description": "an empty value",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "value_key": "b13799dc095ab0f660ebd74f701e25ca77a51fd843c2bb78f14863d3faa5527e",
+      "nonce": "e33628f74e4a0c63cc224d4d",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.note",
+      "plaintext": "",
+      "aad": "00106d6f697475732d62696e64696e672f31000576616c75650002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64000d70617469656e74732e6e6f74654d56010275736388d40c4a12b8f36810a190871aeb08",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb08e33628f74e4a0c63cc224d4d9b80e31bb7698f75c4da8260ec56882f",
+      "sealed_text": "TVYBAnVzY4jUDEoSuPNoEKGQhxrrCOM2KPdOSgxjzCJNTZuA4xu3aY91xNqCYOxWiC8"
+    },
+    {
+      "description": "a value of the organisation (no subject)",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "value_key": "b13799dc095ab0f660ebd74f701e25ca77a51fd843c2bb78f14863d3faa5527e",
+      "nonce": "6ae098871d6872b4c04360b2",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "settings.contact",
+      "plaintext": "737570706f7274206465736b",
+      "aad": "00106d6f697475732d62696e64696e672f31000576616c75650002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b633367610000001073657474696e67732e636f6e746163744d56010275736388d40c4a12b8f36810a190871aeb08",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb086ae098871d6872b4c04360b2dfcecbf74e3f886d02f8456add86b87a8c489c839194022766f7857b",
+      "sealed_text": "TVYBAnVzY4jUDEoSuPNoEKGQhxrrCGrgmIcdaHK0wENgst_Oy_dOP4htAvhFat2GuHqMSJyDkZQCJ2b3hXs"
+    },
+    {
+      "description": "UTF-8 is sealed as its bytes",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "value_key": "b13799dc095ab0f660ebd74f701e25ca77a51fd843c2bb78f14863d3faa5527e",
+      "nonce": "c398f05a688102e3cfa2333d",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.name",
+      "plaintext": "5a6fc3ab20c391c3bac3b1657a",
+      "aad": "00106d6f697475732d62696e64696e672f31000576616c75650002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64000d70617469656e74732e6e616d654d56010275736388d40c4a12b8f36810a190871aeb08",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb08c398f05a688102e3cfa2333d925a0a6c22a611ae0978c87f9e48227ac408dd88674ca3c356284950d4",
+      "sealed_text": "TVYBAnVzY4jUDEoSuPNoEKGQhxrrCMOY8FpogQLjz6IzPZJaCmwiphGuCXjIf55IInrECN2IZ0yjw1YoSVDU"
+    }
+  ],
+  "invalid": [
+    {
+      "description": "another field",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.email",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "copied into another subject's row, and opened as that subject's",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_2d6f9h3j7l1n5p8r4tvx"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "opened as the organisation's own value",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "another organisation",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_0h6t3w9b2m5x8q1r4kzv",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "test, not live",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "test",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a bit changed in the ciphertext",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1e71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a bit changed in the tag",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4b",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a bit changed in the data key id",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736389d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a region the value was not sealed in",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "eu",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an unknown version",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56000275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "unknown_format"
+    },
+    {
+      "description": "not a sealed value",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "2b31203535352030313030",
+      "error": "unknown_format"
+    },
+    {
+      "description": "empty",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "",
+      "error": "unknown_format"
+    },
+    {
+      "description": "cut short",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d56010275736388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606",
+      "error": "malformed"
+    },
+    {
+      "description": "a region of no length",
+      "data_key": "ca3f60ecbc0cf600d8b4b12def66dfe4206646ba91186383e53fdcc48a5d11d5",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "sealed": "4d5601006388d40c4a12b8f36810a190871aeb0860388084e08f5dea212fdf05029dc46879f45d1f71129bea3a7606d038e25db0765bcb32d25a4a",
+      "error": "malformed"
+    }
+  ]
+}

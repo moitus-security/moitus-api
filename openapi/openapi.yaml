@@ -1,0 +1,1585 @@
+openapi: 3.1.0
+info:
+  title: moitus API
+  version: "1"
+  summary: Secure storage for companies.
+  description: |
+    Accounts, organisations and subjects; buckets and the records of their objects; data keys and
+    sealed values; erasure; retention; the audit log. Files themselves go through the S3 API
+    (s3/ in this repository). Conventions, authentication, errors and leases: openapi/README.md.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://api.{region}.moitus.com
+    description: moitus Cloud, one address per region
+    variables:
+      region:
+        default: us
+        enum: [us]
+security:
+  - accessKey: []
+tags:
+  - name: health
+  - name: account
+    description: The account, its organisations and its access keys. Answered at every region's address.
+  - name: subjects
+  - name: erasure
+  - name: buckets
+  - name: keys
+    description: Borrowing data keys and index keys (formats/value.md, formats/index.md).
+  - name: values
+    description: Sealing and opening values for code that cannot hold a key (formats/value.md).
+  - name: audit
+
+paths:
+  /v1/health:
+    get:
+      tags: [health]
+      operationId: health
+      summary: Whether this address answers; its release only to a signed request
+      security: [{}, { accessKey: [] }]
+      responses:
+        "200":
+          description: It answers.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: A part of moitus does not answer; the body says which kind, never why.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  /v1/account:
+    get:
+      tags: [account]
+      operationId: getAccount
+      summary: The key's account, and the installation's limits
+      responses:
+        "200":
+          description: The account.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/organisations:
+    get:
+      tags: [account]
+      operationId: listOrganisations
+      summary: The account's organisations (an organisation's key sees only its own)
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of organisations.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Organisation" } }
+                  next_cursor: { $ref: "#/components/schemas/Cursor" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [account]
+      operationId: createOrganisation
+      summary: Create an organisation, with its home region and its key there
+      description: |
+        An account's key with the `admin` scope. moitus checks the home region against the
+        countries the organisation serves; when they do not fit (an organisation serving European
+        hospitals placed in `us`), it refuses with `region_confirmation_required` and its reasons,
+        and accepts the same request with `region_confirmed: true`, which is recorded. The home
+        region is where its subjects are registered, its erasures asked for and recorded; its
+        buckets may be in other regions (a key of its own is made in each region it uses). The home
+        region never changes afterwards except by an explicit move.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganisationCreate" }
+      responses:
+        "201":
+          description: Created, with its key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organisation" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/organisations/{organisation}:
+    parameters:
+      - name: organisation
+        in: path
+        required: true
+        schema: { $ref: "#/components/schemas/OrganisationId" }
+    get:
+      tags: [account]
+      operationId: getOrganisation
+      summary: One organisation
+      responses:
+        "200":
+          description: The organisation.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organisation" }
+        default: { $ref: "#/components/responses/Problem" }
+    patch:
+      tags: [account]
+      operationId: updateOrganisation
+      summary: Rename an organisation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: { $ref: "#/components/schemas/Name" }
+      responses:
+        "200":
+          description: The organisation.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organisation" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/access-keys:
+    get:
+      tags: [account]
+      operationId: listAccessKeys
+      summary: The access keys this key may see (never their secrets)
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of access keys.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/AccessKey" } }
+                  next_cursor: { $ref: "#/components/schemas/Cursor" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [account]
+      operationId: createAccessKey
+      summary: Create an access key; its secret is shown once, in this answer
+      description: |
+        The `admin` scope. The new key has only scopes the creating key has, in the creating key's
+        environment, and in its organisation (an account's key may create an organisation's).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccessKeyCreate" }
+      responses:
+        "201":
+          description: Created. The secret is never shown again.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccessKey" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/access-keys/{access_key}:
+    parameters:
+      - name: access_key
+        in: path
+        required: true
+        schema: { $ref: "#/components/schemas/AccessKeyId" }
+    get:
+      tags: [account]
+      operationId: getAccessKey
+      summary: One access key, without its secret
+      responses:
+        "200":
+          description: The access key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccessKey" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [account]
+      operationId: revokeAccessKey
+      summary: Revoke an access key, at once and for good
+      responses:
+        "204": { description: Revoked. }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/subjects:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+    get:
+      tags: [subjects]
+      operationId: listSubjects
+      summary: The organisation's subjects, in its environment
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of subjects.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Subject" } }
+                  next_cursor: { $ref: "#/components/schemas/Cursor" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [subjects]
+      operationId: createSubject
+      summary: Register subjects; moitus answers each one's id
+      description: |
+        The `admin` scope, at the organisation's home region. moitus issues each subject's id
+        (`sub_` and 20 characters) and makes its key in the home region; the organisation keeps
+        the id beside its own record. No id an organisation chooses, and so nothing personal,
+        reaches the records that outlive an erasure. Nothing is sealed for a subject before it is
+        registered.
+
+        A subject's key in another region is made the first time something is sealed for it there,
+        and only once the home region confirms the subject is registered and not erased (asked at
+        that moment, or from the list the home region signs and sends to every region the
+        organisation uses). A region that cannot confirm refuses (`503 unavailable`) and makes
+        nothing.
+
+        Send an `Idempotency-Key`, so a request retried after a lost answer registers no
+        subjects twice.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                count:
+                  type: integer
+                  minimum: 1
+                  maximum: 1000
+                  default: 1
+      responses:
+        "201":
+          description: Registered, each with its id and key.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Subject" } }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/subjects/{subject}:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+      - name: subject
+        in: path
+        required: true
+        schema: { $ref: "#/components/schemas/SubjectId" }
+    get:
+      tags: [subjects]
+      operationId: getSubject
+      summary: One subject; an erased one answers with its erasure
+      responses:
+        "200":
+          description: The subject.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subject" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/erasures:
+    get:
+      tags: [erasure]
+      operationId: listErasures
+      summary: The erasures of the organisation, or of every organisation of the account
+      description: |
+        The `erase` or `audit` scope. With an account's key and no `Moitus-Organisation`, every
+        erasure of the account, erased organisations included: an erasure's record outlives what
+        it erased.
+      parameters:
+        - name: Moitus-Organisation
+          in: header
+          required: false
+          schema: { $ref: "#/components/schemas/OrganisationId" }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of erasures, the latest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Erasure" } }
+                  next_cursor: { $ref: "#/components/schemas/Cursor" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [erasure]
+      operationId: erase
+      summary: Erase a subject, or a whole organisation, by destroying its keys
+      description: |
+        The `erase` scope; an organisation is erased only by its account's key. It cannot be
+        undone, so `confirm` repeats the id being erased.
+
+        At the organisation's home region. Erasing a subject destroys its keys in every region;
+        erasing an organisation destroys its keys in every region, every subject key under them and
+        its index secrets. The home region sends the erasure's tombstone to every region the
+        organisation uses, whether or not the subject has a key there, and retries until each has
+        confirmed: the record is `erasing` until then (seconds), `done` once all have, and raises an
+        alarm if a region has not confirmed within the day. At once, that day, wherever moitus
+        serves them: no data key of theirs is
+        lent or opened again, keys already lent end with their lease, every cache of their keys is
+        cleared, their objects are deleted (keys and versions included), nothing new is stored or
+        sealed for them, and their ids are never given a key again. The erasure and its record are
+        written together.
+
+        An object version under retention or a legal hold is not deleted yet: before the subject's
+        or organisation's keys are destroyed, its data key is re-wrapped under a hold key of its
+        own, sealed under the region's root key, so the version can be read, and only read, until
+        its date or its hold ends. Then the hold key is destroyed and the version deleted, each
+        recorded in the audit log.
+
+        It is final in every backup `erasure_final_days` after its last key is destroyed (the
+        account's limits): backups older than that hold no key it destroyed, and every region's
+        restore applies the home region's erasures again before answering. While versions are held,
+        that last key is a hold key, so `final_at` is the last hold key's destruction plus those
+        days, and has no value until then: the record never says `final` while anything of the
+        subject or organisation still opens. Erasing what is already erased answers its record, 200. A subject that
+        was never registered is refused (`422 no_subject`) and nothing is written: a mistyped id
+        is never erased, nor barred for good.
+      parameters:
+        - name: Moitus-Organisation
+          in: header
+          required: false
+          description: Needed with an account's key to erase a subject; absent to erase an organisation.
+          schema: { $ref: "#/components/schemas/OrganisationId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  title: A subject
+                  additionalProperties: false
+                  required: [subject, confirm]
+                  properties:
+                    subject: { $ref: "#/components/schemas/SubjectId" }
+                    confirm:
+                      type: string
+                      description: The subject's id again.
+                - type: object
+                  title: An organisation
+                  additionalProperties: false
+                  required: [organisation, confirm]
+                  properties:
+                    organisation: { $ref: "#/components/schemas/OrganisationId" }
+                    confirm:
+                      type: string
+                      description: The organisation's id again.
+      responses:
+        "200":
+          description: It was erased before; its record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erasure" }
+        "201":
+          description: Erased; its record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erasure" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/erasures/{erasure}:
+    parameters:
+      - name: erasure
+        in: path
+        required: true
+        schema: { $ref: "#/components/schemas/ErasureId" }
+    get:
+      tags: [erasure]
+      operationId: getErasure
+      summary: One erasure's record, to show a regulator
+      responses:
+        "200":
+          description: The erasure.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erasure" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/buckets:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+    get:
+      tags: [buckets]
+      operationId: listBuckets
+      summary: The organisation's buckets, in the key's environment
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of buckets.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Bucket" } }
+                  next_cursor: { $ref: "#/components/schemas/Cursor" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [buckets]
+      operationId: createBucket
+      summary: Create a bucket in the region of the address asked
+      description: |
+        The bucket lives in the region of the address the request is sent to, which may differ
+        from the organisation's home region: the organisation's and its subjects' keys for it are
+        made and kept there. moitus checks the region against the countries the organisation
+        serves, as for the organisation (`region_confirmation_required`, then `region_confirmed`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BucketCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bucket" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/buckets/{bucket}:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/Bucket"
+    get:
+      tags: [buckets]
+      operationId: getBucket
+      summary: One bucket and its settings
+      responses:
+        "200":
+          description: The bucket.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bucket" }
+        default: { $ref: "#/components/responses/Problem" }
+    patch:
+      tags: [buckets]
+      operationId: updateBucket
+      summary: Change a bucket's subject rule, default retention, lifecycle or CORS
+      description: |
+        A change applies to objects written afterwards: an object keeps the retention it was
+        written with, whose date only moves later. A default retention needs a bucket created with
+        object lock.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BucketUpdate" }
+      responses:
+        "200":
+          description: The bucket.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bucket" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [buckets]
+      operationId: deleteBucket
+      summary: Delete an empty bucket
+      responses:
+        "204": { description: Deleted. }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/buckets/{bucket}/object:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/Bucket"
+      - $ref: "#/components/parameters/ObjectKey"
+      - $ref: "#/components/parameters/VersionId"
+    get:
+      tags: [buckets]
+      operationId: getObjectRecord
+      summary: An object's record (never its bytes, which the S3 API serves)
+      description: |
+        The `files` scope, and the bucket within the key's buckets. The ETag, checksums and SHA-256
+        are kept sealed with the object and opened to answer.
+      responses:
+        "200":
+          description: The object's record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ObjectRecord" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/buckets/{bucket}/object/retention:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/Bucket"
+      - $ref: "#/components/parameters/ObjectKey"
+      - $ref: "#/components/parameters/VersionId"
+    put:
+      tags: [buckets]
+      operationId: setObjectRetention
+      summary: Keep an object version unchanged until a date, which can only move later
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [until]
+              properties:
+                until: { type: string, format: date-time }
+      responses:
+        "200":
+          description: The object's record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ObjectRecord" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/buckets/{bucket}/object/legal-hold:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/Bucket"
+      - $ref: "#/components/parameters/ObjectKey"
+      - $ref: "#/components/parameters/VersionId"
+    put:
+      tags: [buckets]
+      operationId: setObjectLegalHold
+      summary: Put an object version under a legal hold, or lift it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [on]
+              properties:
+                "on": { type: boolean }
+      responses:
+        "200":
+          description: The object's record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ObjectRecord" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/data-keys:
+    post:
+      tags: [keys]
+      operationId: borrowDataKey
+      summary: Borrow new data keys, to seal values or files on the caller's side
+      description: |
+        The `fields` scope. A new data key (use `lent`) for each subject named, or for the
+        organisation where the subject is null, wrapped by the subject's key (or the
+        organisation's) in the vault, lent for a lease. Up to 1,000 at once, answered in order,
+        each with its key or its own error. Every loan is in the audit log, with the purpose and
+        object id given.
+      parameters:
+        - $ref: "#/components/parameters/Organisation"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                purpose: { $ref: "#/components/schemas/Purpose" }
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [subject]
+                    properties:
+                      subject:
+                        oneOf:
+                          - $ref: "#/components/schemas/SubjectId"
+                          - type: "null"
+                      object_id: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Each key and its lease, or why it is refused, in the order asked.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: "#/components/schemas/DataKey"
+                        - type: object
+                          additionalProperties: false
+                          required: [subject, error]
+                          properties:
+                            subject:
+                              oneOf:
+                                - $ref: "#/components/schemas/SubjectId"
+                                - type: "null"
+                            error: { $ref: "#/components/schemas/ItemError" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/data-keys/open:
+    post:
+      tags: [keys]
+      operationId: openDataKeys
+      summary: Borrow existing data keys by their ids, to open what they sealed
+      description: |
+        The `fields` scope. Each key is lent only to a caller of its own organisation and
+        environment, only when its use is `lent` (never a key that seals stored objects or audit
+        names: `not_found`), with the binding it was made for. Every loan, and every refusal, is
+        in the audit log, with the purpose and object id given.
+      parameters:
+        - $ref: "#/components/parameters/Organisation"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                purpose: { $ref: "#/components/schemas/Purpose" }
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [key_id]
+                    properties:
+                      key_id: { $ref: "#/components/schemas/Bytes16" }
+                      object_id: { $ref: "#/components/schemas/ObjectId" }
+      responses:
+        "200":
+          description: Each key, or why it is refused, in the order asked.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: "#/components/schemas/DataKey"
+                        - type: object
+                          additionalProperties: false
+                          required: [key_id, error]
+                          properties:
+                            key_id: { $ref: "#/components/schemas/Bytes16" }
+                            error: { $ref: "#/components/schemas/ItemError" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/index-keys:
+    post:
+      tags: [keys]
+      operationId: borrowIndexKeys
+      summary: Borrow the index keys of some fields, to compute blind indexes
+      description: |
+        The `fields` scope. Each field's index key is derived from the current version of the
+        organisation's index secret (formats/index.md), which nobody is given; with `version`, from
+        that version, while it exists (to search rows not yet recomputed). Every loan is in the
+        audit log.
+      parameters:
+        - $ref: "#/components/parameters/Organisation"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [fields]
+              properties:
+                fields:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items: { $ref: "#/components/schemas/Field" }
+                version: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Each field's key, in the order asked.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [field, version, key, expires_at]
+                      properties:
+                        field: { $ref: "#/components/schemas/Field" }
+                        version:
+                          type: integer
+                          minimum: 1
+                          description: The index secret's version, which every index made with the key starts with.
+                        key: { $ref: "#/components/schemas/Bytes32" }
+                        expires_at:
+                          type: string
+                          format: date-time
+                          description: When the library forgets it. The key works until the index secret rotates.
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/values/seal:
+    post:
+      tags: [values]
+      operationId: sealValues
+      summary: Seal values, each for a subject and a field
+      description: |
+        The `fields` scope. Each item is sealed with a data key of its subject, or of the
+        organisation where the subject is null. A value is at most 1 MiB, a request at most 8 MiB.
+      parameters:
+        - $ref: "#/components/parameters/Organisation"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [subject, field]
+                    properties:
+                      subject:
+                        oneOf:
+                          - $ref: "#/components/schemas/SubjectId"
+                          - type: "null"
+                      field: { $ref: "#/components/schemas/Field" }
+                      text: { type: string, description: "The value as text (UTF-8). Exactly one of text and bytes." }
+                      bytes: { $ref: "#/components/schemas/Bytes" }
+      responses:
+        "200":
+          description: Each sealed value, or why it is refused, in the order given.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      oneOf:
+                        - type: object
+                          additionalProperties: false
+                          required: [sealed]
+                          properties:
+                            sealed: { $ref: "#/components/schemas/SealedValue" }
+                        - type: object
+                          additionalProperties: false
+                          required: [error]
+                          properties:
+                            error: { $ref: "#/components/schemas/ItemError" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/values/open:
+    post:
+      tags: [values]
+      operationId: openValues
+      summary: Open sealed values
+      description: |
+        The `fields` scope. Each item names the field it was sealed for and the subject the caller
+        expects, from the row it read the value from (null for an organisation's own value): a
+        value sealed for another subject is refused (`wrong_subject`).
+      parameters:
+        - $ref: "#/components/parameters/Organisation"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [sealed, field, subject]
+                    properties:
+                      sealed: { $ref: "#/components/schemas/SealedValue" }
+                      field: { $ref: "#/components/schemas/Field" }
+                      subject:
+                        oneOf:
+                          - $ref: "#/components/schemas/SubjectId"
+                          - type: "null"
+      responses:
+        "200":
+          description: Each value, or why it is refused, in the order given.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      oneOf:
+                        - type: object
+                          additionalProperties: false
+                          description: The value as text when it is valid UTF-8, otherwise as bytes.
+                          properties:
+                            text: { type: string }
+                            bytes: { $ref: "#/components/schemas/Bytes" }
+                        - type: object
+                          additionalProperties: false
+                          required: [error]
+                          properties:
+                            error: { $ref: "#/components/schemas/ItemError" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/audit/events:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+    get:
+      tags: [audit]
+      operationId: listAuditEvents
+      summary: The organisation's audit log, or the account's, in this region and the key's environment
+      description: |
+        The `audit` scope. Each region keeps its own chains: this address answers its region's.
+        The organisation's chain; with an account's key and no
+        `Moitus-Organisation`, the account's own chain (formats/audit.md). Objects are sealed in
+        the log; with `open_names=true`, each is also given opened while its subject exists, and
+        that is itself recorded.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: subject, in: query, schema: { $ref: "#/components/schemas/SubjectId" } }
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/AuditType" } }
+        - { name: result, in: query, schema: { type: string, enum: [ok, refused, failed] } }
+        - { name: open_names, in: query, schema: { type: boolean, default: false } }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of entries, in order.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/AuditEntry" } }
+                  next_cursor: { $ref: "#/components/schemas/Cursor" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/audit/export:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+    get:
+      tags: [audit]
+      operationId: exportAudit
+      summary: Export the organisation's chain, with a signed head, to check it (formats/audit.md)
+      description: |
+        The `audit` scope. One entry per line, in order, from `from_seq` (1 by default) to the
+        latest, then a last line `{"head": …}`, signed for this export.
+      parameters:
+        - { name: from_seq, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: The chain, as JSON lines.
+          content:
+            application/x-ndjson:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/AuditEntry"
+                  - type: object
+                    additionalProperties: false
+                    required: [head]
+                    properties:
+                      head: { $ref: "#/components/schemas/AuditHead" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/audit/head:
+    parameters:
+      - $ref: "#/components/parameters/Organisation"
+    get:
+      tags: [audit]
+      operationId: getAuditHead
+      summary: The latest signed head of the organisation's chain
+      responses:
+        "200":
+          description: The head.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditHead" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/audit/keys:
+    get:
+      tags: [audit]
+      operationId: listAuditKeys
+      summary: The region's public keys that sign audit heads, by id
+      security: []
+      responses:
+        "200":
+          description: Every key that has signed a head, the retired ones included.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, algorithm, public_key, since]
+                      properties:
+                        id: { type: string }
+                        algorithm: { const: ecdsa-p256-sha256 }
+                        public_key:
+                          type: string
+                          description: The uncompressed point, base64url.
+                        since: { type: string, format: date-time }
+                        until: { type: string, format: date-time }
+
+components:
+  securitySchemes:
+    accessKey:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: |
+        AWS Signature Version 4 with an access key, for the service `moitus`
+        (`AWS4-HMAC-SHA256 Credential=<id>/<date>/<region>/moitus/aws4_request, SignedHeaders=…,
+        Signature=…`), with `x-amz-date` and `x-amz-content-sha256` (the body's SHA-256). `host`
+        and every `x-amz-*` and `moitus-*` header are signed. openapi/README.md, "Authentication".
+
+  parameters:
+    Organisation:
+      name: Moitus-Organisation
+      in: header
+      required: false
+      description: |
+        The organisation an account's key acts as. An organisation's key may omit it, or must name
+        its own.
+      schema: { $ref: "#/components/schemas/OrganisationId" }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Any string up to 255 characters. The same key, from the same access key, within 24 hours,
+        answers what the first request answered, without doing it again.
+      schema: { type: string, minLength: 1, maxLength: 255 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 1000, default: 100 }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { $ref: "#/components/schemas/Cursor" }
+    Bucket:
+      name: bucket
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/BucketName" }
+    ObjectKey:
+      name: key
+      in: query
+      required: true
+      description: The object's key, as S3 names it.
+      schema: { type: string, minLength: 1, maxLength: 1024 }
+    VersionId:
+      name: version_id
+      in: query
+      description: A version; the current one when absent.
+      schema: { type: string }
+
+  responses:
+    Problem:
+      description: Refused (openapi/README.md, "Errors").
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code, request_id]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code: { $ref: "#/components/schemas/ErrorCode" }
+        detail: { type: string }
+        request_id: { type: string }
+        errors:
+          type: array
+          description: With invalid_request, each field and what is wrong with it.
+          items:
+            type: object
+            required: [field, problem]
+            properties:
+              field: { type: string }
+              problem: { type: string }
+        reasons:
+          type: array
+          description: With region_confirmation_required, why the region does not fit.
+          items: { type: string }
+        region: { type: string, description: "With wrong_region, the region where what was asked for lives." }
+        address: { type: string, format: uri, description: With wrong_region, where to ask. }
+
+    ErrorCode:
+      type: string
+      enum:
+        - invalid_request
+        - unauthorised
+        - forbidden
+        - not_found
+        - already_exists
+        - region_confirmation_required
+        - bucket_not_empty
+        - locked
+        - erased
+        - wrong_region
+        - no_subject
+        - unknown_format
+        - malformed
+        - does_not_open
+        - wrong_subject
+        - rate_limited
+        - server_error
+        - unavailable
+
+    ItemError:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { $ref: "#/components/schemas/ErrorCode" }
+        detail: { type: string }
+
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, region]
+      properties:
+        status: { type: string, enum: [ok, unavailable] }
+        region: { $ref: "#/components/schemas/Region" }
+        version: { type: string, description: "The installation's moitus release: only to a signed request." }
+
+    Region:
+      type: string
+      pattern: "^[a-z0-9-]{1,16}$"
+      examples: [us]
+
+    Environment:
+      type: string
+      enum: [test, live]
+
+    AccountId:
+      type: string
+      pattern: "^acc_[0-9a-z]{20}$"
+
+    OrganisationId:
+      type: string
+      pattern: "^org_[0-9a-z]{20}$"
+
+    SubjectId:
+      type: string
+      pattern: "^sub_[0-9a-z]{20}$"
+      description: The id moitus issued when the subject was registered.
+
+    Field:
+      type: string
+      pattern: "^[A-Za-z0-9._-]{1,128}$"
+      description: |
+        The name the account gives a kind of value, as `patients.phone`. A name starting with
+        `moitus.` is moitus's own: moitus refuses it (`invalid_request`), and so does every library.
+
+    Purpose:
+      type: string
+      pattern: "^[a-z0-9_.-]{1,64}$"
+      description: Why the key is borrowed (`support`, `export`), written to the audit entry as given.
+
+    ObjectId:
+      type: string
+      minLength: 1
+      maxLength: 256
+      description: The caller's id for what it opens or seals the key for, written to the audit entry sealed.
+
+    AccessKeyId:
+      type: string
+      pattern: "^MO[LT][A-Z2-7]{17}$"
+
+    ErasureId:
+      type: string
+      pattern: "^era_[0-9a-z]{20}$"
+
+    BucketName:
+      type: string
+      pattern: "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
+
+    Name:
+      type: string
+      minLength: 1
+      maxLength: 200
+
+    Cursor:
+      type: string
+
+    Bytes:
+      type: string
+      contentEncoding: base64url
+      description: Bytes, base64url without padding.
+
+    Bytes16:
+      type: string
+      pattern: "^[A-Za-z0-9_-]{22}$"
+      description: 16 bytes, base64url without padding.
+
+    Bytes32:
+      type: string
+      pattern: "^[A-Za-z0-9_-]{43}$"
+      description: 32 bytes, base64url without padding.
+
+    SealedValue:
+      type: string
+      pattern: "^TVYB[A-Za-z0-9_-]+$"
+      description: A sealed value in its text form (formats/value.md).
+
+    Account:
+      type: object
+      additionalProperties: false
+      required: [id, name, limits]
+      properties:
+        id: { $ref: "#/components/schemas/AccountId" }
+        name: { $ref: "#/components/schemas/Name" }
+        limits:
+          type: object
+          additionalProperties: false
+          required: [data_key_lease_seconds, data_key_max_seals, presigned_url_max_seconds, erasure_final_days]
+          properties:
+            data_key_lease_seconds: { type: integer, minimum: 1, maximum: 3600 }
+            data_key_max_seals: { type: integer, minimum: 1, maximum: 16777216 }
+            presigned_url_max_seconds: { type: integer, minimum: 1, maximum: 3600 }
+            erasure_final_days:
+              type: integer
+              minimum: 1
+              description: Days after an erasure is done until no backup holds what it destroyed.
+
+    OrganisationCreate:
+      type: object
+      additionalProperties: false
+      required: [name, home_region, serves]
+      properties:
+        name: { $ref: "#/components/schemas/Name" }
+        home_region: { $ref: "#/components/schemas/Region" }
+        serves:
+          type: array
+          minItems: 1
+          description: The countries whose people its data is about (ISO 3166-1 alpha-2).
+          items: { type: string, pattern: "^[A-Z]{2}$" }
+        region_confirmed:
+          type: boolean
+          default: false
+          description: Accept a home region that does not fit the countries served; recorded.
+
+    Organisation:
+      type: object
+      additionalProperties: false
+      required: [id, name, home_region, regions, serves, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/OrganisationId" }
+        name: { $ref: "#/components/schemas/Name" }
+        home_region: { $ref: "#/components/schemas/Region" }
+        regions:
+          type: array
+          description: Every region where it has a key (its home region and its buckets' regions).
+          items: { $ref: "#/components/schemas/Region" }
+        serves: { type: array, items: { type: string } }
+        created_at: { type: string, format: date-time }
+        erasure: { $ref: "#/components/schemas/ErasureId" }
+
+    Scope:
+      type: string
+      enum: [files, fields, admin, audit, erase]
+
+    AccessKeyCreate:
+      type: object
+      additionalProperties: false
+      required: [name, scopes]
+      properties:
+        name: { $ref: "#/components/schemas/Name" }
+        scopes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: "#/components/schemas/Scope" }
+        organisation:
+          $ref: "#/components/schemas/OrganisationId"
+          description: The organisation it belongs to; absent, the creating key's (or the account's, for an account's key).
+        buckets:
+          type: array
+          description: Limit it to these buckets; absent, every bucket of its organisation.
+          items: { $ref: "#/components/schemas/BucketName" }
+        expires_at: { type: string, format: date-time }
+
+    AccessKey:
+      type: object
+      additionalProperties: false
+      required: [id, name, environment, scopes, created_at, created_by]
+      properties:
+        id: { $ref: "#/components/schemas/AccessKeyId" }
+        name: { $ref: "#/components/schemas/Name" }
+        environment: { $ref: "#/components/schemas/Environment" }
+        scopes: { type: array, items: { $ref: "#/components/schemas/Scope" } }
+        organisation: { $ref: "#/components/schemas/OrganisationId" }
+        buckets: { type: array, items: { $ref: "#/components/schemas/BucketName" } }
+        expires_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string, description: The key or person that created it. }
+        last_used_at: { type: string, format: date-time }
+        secret:
+          type: string
+          description: |
+            40 characters, only in the answer that creates the key. moitus keeps it sealed under an
+            authentication key in the region's key store, and opens it only to check a signature.
+
+    Subject:
+      type: object
+      additionalProperties: false
+      required: [id, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/SubjectId" }
+        created_at: { type: string, format: date-time }
+        regions:
+          type: array
+          description: Every region where it has a key.
+          items: { $ref: "#/components/schemas/Region" }
+        erasure:
+          $ref: "#/components/schemas/ErasureId"
+          description: Present once it is erased.
+
+    Erasure:
+      type: object
+      additionalProperties: false
+      required: [id, organisation, status, requested_at, requested_by, held_objects, erasure_final_days]
+      properties:
+        id: { $ref: "#/components/schemas/ErasureId" }
+        organisation: { $ref: "#/components/schemas/OrganisationId" }
+        subject:
+          $ref: "#/components/schemas/SubjectId"
+          description: Absent when the whole organisation was erased.
+        status:
+          type: string
+          enum: [erasing, done, final]
+          description: |
+            erasing: the home region is waiting for every other region the organisation uses to
+            confirm (seconds); done: every key is destroyed in every region, except the hold keys
+            of held versions; final: every key it destroyed, hold keys included, is gone from every
+            backup too. The record never says final while anything of the subject or organisation
+            still opens.
+        requested_at: { type: string, format: date-time }
+        requested_by: { type: string, description: The key or person that asked. }
+        held_objects:
+          type: integer
+          description: How many object versions retention or a legal hold still keeps, read only, each under its hold key.
+        held_until:
+          type: string
+          format: date-time
+          description: The latest retention date of those versions (a legal hold has none).
+        done_at:
+          type: string
+          format: date-time
+          description: "When every region confirmed its keys destroyed: the day it was asked for. Absent while erasing."
+        released_at:
+          type: string
+          format: date-time
+          description: When the last held version's hold key was destroyed. Absent while versions are held, and when none were.
+        final_at:
+          type: string
+          format: date-time
+          description: |
+            The latest of done_at and released_at, plus erasure_final_days. Absent while erasing,
+            and while versions are held.
+        erasure_final_days: { type: integer }
+        audit_seq:
+          type: integer
+          description: The entry of the organisation's audit chain that records it.
+
+    SubjectRule:
+      type: string
+      enum: [metadata, prefix]
+      description: |
+        metadata: x-amz-meta-moitus-subject names the subject. prefix: the first `/`-separated part
+        of the object's key is the subject.
+
+    Retention:
+      type: object
+      additionalProperties: false
+      description: A default retention in COMPLIANCE mode, the only mode moitus has.
+      oneOf:
+        - required: [days]
+        - required: [years]
+      properties:
+        days: { type: integer, minimum: 1 }
+        years: { type: integer, minimum: 1 }
+
+    LifecycleRule:
+      type: object
+      additionalProperties: false
+      required: [id]
+      properties:
+        id: { type: string, maxLength: 255 }
+        prefix: { type: string }
+        expire_days: { type: integer, minimum: 1 }
+        expire_date: { type: string, format: date }
+        noncurrent_expire_days: { type: integer, minimum: 1 }
+        abort_incomplete_upload_days: { type: integer, minimum: 1 }
+
+    CorsRule:
+      type: object
+      additionalProperties: false
+      required: [origins, methods]
+      properties:
+        origins:
+          type: array
+          minItems: 1
+          items: { type: string, format: uri, description: "An exact origin: no *." }
+        methods:
+          type: array
+          minItems: 1
+          items: { type: string, enum: [GET, HEAD, PUT, POST] }
+        headers: { type: array, items: { type: string } }
+        expose_headers: { type: array, items: { type: string } }
+        max_age_seconds: { type: integer, minimum: 0, maximum: 86400 }
+
+    BucketCreate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { $ref: "#/components/schemas/BucketName" }
+        region_confirmed:
+          type: boolean
+          default: false
+          description: Accept a region that does not fit the countries the organisation serves; recorded.
+        object_lock:
+          type: boolean
+          default: false
+          description: Versioning and object lock, for good.
+        subject_rule: { $ref: "#/components/schemas/SubjectRule" }
+        subject_required: { type: boolean, default: false }
+
+    BucketUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        subject_rule: { $ref: "#/components/schemas/SubjectRule" }
+        subject_required: { type: boolean }
+        default_retention:
+          oneOf:
+            - $ref: "#/components/schemas/Retention"
+            - type: "null"
+        lifecycle: { type: array, items: { $ref: "#/components/schemas/LifecycleRule" } }
+        cors: { type: array, items: { $ref: "#/components/schemas/CorsRule" } }
+
+    Bucket:
+      type: object
+      additionalProperties: false
+      required: [name, organisation, region, environment, object_lock, subject_rule, subject_required, created_at]
+      properties:
+        name: { $ref: "#/components/schemas/BucketName" }
+        organisation: { $ref: "#/components/schemas/OrganisationId" }
+        region: { $ref: "#/components/schemas/Region" }
+        environment: { $ref: "#/components/schemas/Environment" }
+        object_lock: { type: boolean }
+        subject_rule: { $ref: "#/components/schemas/SubjectRule" }
+        subject_required: { type: boolean }
+        default_retention: { $ref: "#/components/schemas/Retention" }
+        lifecycle: { type: array, items: { $ref: "#/components/schemas/LifecycleRule" } }
+        cors: { type: array, items: { $ref: "#/components/schemas/CorsRule" } }
+        created_at: { type: string, format: date-time }
+
+    ObjectRecord:
+      type: object
+      additionalProperties: false
+      required: [bucket, key, size, etag, sha256, created_at, legal_hold]
+      properties:
+        bucket: { $ref: "#/components/schemas/BucketName" }
+        key: { type: string }
+        version_id: { type: string }
+        subject: { $ref: "#/components/schemas/SubjectId" }
+        size: { type: integer, minimum: 0 }
+        etag: { type: string }
+        sha256:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+          description: The plaintext's SHA-256 as it arrived, kept sealed with the object and in the audit log (proof of integrity).
+        created_at: { type: string, format: date-time }
+        retain_until: { type: string, format: date-time }
+        legal_hold: { type: boolean }
+
+    DataKey:
+      type: object
+      additionalProperties: false
+      required: [key_id, key, region, environment, account, organisation, subject, expires_at]
+      description: A lent data key, with the binding it seals for (formats/binding.md).
+      properties:
+        key_id: { $ref: "#/components/schemas/Bytes16" }
+        key: { $ref: "#/components/schemas/Bytes32" }
+        region: { $ref: "#/components/schemas/Region" }
+        environment: { $ref: "#/components/schemas/Environment" }
+        account: { $ref: "#/components/schemas/AccountId" }
+        organisation: { $ref: "#/components/schemas/OrganisationId" }
+        subject:
+          oneOf:
+            - $ref: "#/components/schemas/SubjectId"
+            - type: "null"
+        expires_at: { type: string, format: date-time }
+        max_seals:
+          type: integer
+          minimum: 1
+          maximum: 16777216
+          description: Only for a new key, lent to seal. A key lent to open seals nothing.
+
+    AuditType:
+      type: string
+      enum:
+        - subject.create
+        - data_key.lend
+        - data_key.open
+        - index_key.lend
+        - value.seal
+        - value.open
+        - object.write
+        - object.read
+        - object.delete
+        - object.presigned
+        - object.retention
+        - object.legal_hold
+        - object.expire
+        - bucket.create
+        - bucket.update
+        - bucket.delete
+        - access_key.create
+        - access_key.revoke
+        - organisation.create
+        - organisation.update
+        - erasure.subject
+        - erasure.organisation
+        - erasure.done
+        - audit.names_opened
+        - auth.refused
+
+    AuditEntry:
+      type: object
+      additionalProperties: false
+      description: One entry of the chain (formats/audit.md); a field that does not apply is "".
+      required: [seq, at, region, account, organisation, environment, type, result, error, caller, acting_as, request_id, subject, key_version, purpose, bucket, object, prev, hash]
+      properties:
+        seq: { type: integer, minimum: 1 }
+        at: { type: string }
+        region: { $ref: "#/components/schemas/Region" }
+        account: { $ref: "#/components/schemas/AccountId" }
+        organisation:
+          type: string
+          description: The organisation's id, or "" in the account's chain.
+        environment: { $ref: "#/components/schemas/Environment" }
+        type: { $ref: "#/components/schemas/AuditType" }
+        result: { type: string, enum: [ok, refused, failed] }
+        error: { type: string }
+        caller: { type: string }
+        acting_as: { type: string }
+        request_id: { type: string }
+        subject: { type: string }
+        key_version: { type: integer, minimum: 0 }
+        bucket: { type: string }
+        purpose: { type: string }
+        object: { type: string, description: "The object's or field's name, or the caller's object id, with a file's hash: sealed (formats/audit.md)." }
+        prev: { type: string, pattern: "^[0-9a-f]{64}$" }
+        hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+        object_name:
+          type: string
+          description: Only with open_names=true, while the subject exists. Not part of the chain.
+        object_sha256:
+          type: string
+          description: Only with open_names=true, for a file, its SHA-256 as it arrived. Not part of the chain.
+
+    AuditHead:
+      type: object
+      additionalProperties: false
+      required: [region, account, organisation, environment, seq, hash, signed_at, key_id, signature]
+      properties:
+        region: { $ref: "#/components/schemas/Region" }
+        account: { $ref: "#/components/schemas/AccountId" }
+        organisation:
+          type: string
+          description: The organisation's id, or "" for the account's chain.
+        environment: { $ref: "#/components/schemas/Environment" }
+        seq: { type: integer, minimum: 0 }
+        hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+        signed_at: { type: string }
+        key_id: { type: string }
+        signature: { type: string, description: "ECDSA P-256 over SHA-256 of the head's bytes, ASN.1 DER, base64url." }

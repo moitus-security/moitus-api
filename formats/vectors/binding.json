@@ -1,0 +1,205 @@
+{
+  "cases": [
+    {
+      "description": "an organisation's key, version 1",
+      "context": "organisation-key",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "key_version": 1,
+      "binding": "00106d6f697475732d62696e64696e672f3100106f7267616e69736174696f6e2d6b65790002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b63336761000400000001"
+    },
+    {
+      "description": "a subject's key, version 3",
+      "context": "subject-key",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "key_version": 3,
+      "binding": "00106d6f697475732d62696e64696e672f31000b7375626a6563742d6b65790002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64000400000003"
+    },
+    {
+      "description": "an organisation's index secret, version 1",
+      "context": "index-secret",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "key_version": 1,
+      "binding": "00106d6f697475732d62696e64696e672f31000c696e6465782d7365637265740002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b63336761000400000001"
+    },
+    {
+      "description": "a data key of a subject, lent",
+      "context": "data-key",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "use": "lent",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "binding": "00106d6f697475732d62696e64696e672f310008646174612d6b65790002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a6400046c656e7400106388d40c4a12b8f36810a190871aeb08"
+    },
+    {
+      "description": "the same data key id sealing a stored object binds differently",
+      "context": "data-key",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "use": "storage",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "binding": "00106d6f697475732d62696e64696e672f310008646174612d6b65790002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64000773746f7261676500106388d40c4a12b8f36810a190871aeb08"
+    },
+    {
+      "description": "a data key sealing audit names",
+      "context": "data-key",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "use": "audit",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "binding": "00106d6f697475732d62696e64696e672f310008646174612d6b65790002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a640005617564697400106388d40c4a12b8f36810a190871aeb08"
+    },
+    {
+      "description": "a data key of the organisation (no subject), lent",
+      "context": "data-key",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "use": "lent",
+      "key_id": "6388d40c4a12b8f36810a190871aeb08",
+      "binding": "00106d6f697475732d62696e64696e672f310008646174612d6b65790002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b63336761000000046c656e7400106388d40c4a12b8f36810a190871aeb08"
+    },
+    {
+      "description": "a value of a subject",
+      "context": "value",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "field": "patients.phone",
+      "binding": "00106d6f697475732d62696e64696e672f31000576616c75650002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64000e70617469656e74732e70686f6e65"
+    },
+    {
+      "description": "a value of the organisation (no subject)",
+      "context": "value",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "settings.contact",
+      "binding": "00106d6f697475732d62696e64696e672f31000576616c75650002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b633367610000001073657474696e67732e636f6e74616374"
+    },
+    {
+      "description": "a file of a subject",
+      "context": "file",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "binding": "00106d6f697475732d62696e64696e672f31000466696c650002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64"
+    },
+    {
+      "description": "a file in test, not live",
+      "context": "file",
+      "owner": {
+        "region": "us",
+        "environment": "test",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "binding": "00106d6f697475732d62696e64696e672f31000466696c650002757300047465737400186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64"
+    },
+    {
+      "description": "a field's index key, from version 1 of the index secret",
+      "context": "index",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "key_version": 1,
+      "field": "patients.phone",
+      "binding": "00106d6f697475732d62696e64696e672f310005696e6465780002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b63336761000e70617469656e74732e70686f6e65000400000001"
+    },
+    {
+      "description": "the same characters split differently between account and organisation bind differently",
+      "context": "file",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzdorg_5",
+        "organisation": "r8n2f6j1p9s4y7kc3ga",
+        "subject": "sub_8k2m5q9x3c7v1w4t6bzd"
+      },
+      "binding": "00106d6f697475732d62696e64696e672f31000466696c650002757300046c697665001d6163635f376d326b71397834633876317736746233687a646f72675f35001372386e3266366a317039733479376b6333676100187375625f386b326d35713978336337763177347436627a64"
+    },
+    {
+      "description": "what moitus keeps sealed about one object version",
+      "context": "object",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "bucket": "acme-calls",
+      "object_key": "calls/2026/12/c-7f3a.wav",
+      "version_id": "v3",
+      "binding": "00106d6f697475732d62696e64696e672f3100066f626a6563740002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b63336761000a61636d652d63616c6c73001863616c6c732f323032362f31322f632d376633612e77617600027633"
+    },
+    {
+      "description": "the key holding one object version after its subject or organisation is erased, sealed under the region's root key",
+      "context": "hold-key",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "bucket": "acme-calls",
+      "object_key": "calls/2026/12/c-7f3a.wav",
+      "version_id": "v3",
+      "binding": "00106d6f697475732d62696e64696e672f310008686f6c642d6b65790002757300046c69766500186163635f376d326b71397834633876317736746233687a6400186f72675f3572386e3266366a317039733479376b63336761000a61636d652d63616c6c73001863616c6c732f323032362f31322f632d376633612e77617600027633"
+    }
+  ]
+}

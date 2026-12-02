@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "description": "a phone number",
+      "index_secret": "4e228d19df26b7729854dc8f52ade5287046347ee9a9ddfb27739331f329c6f7",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "patients.phone",
+      "version": 1,
+      "index_key": "21fb22fbde666998c2ce800965e663320e1de411c9a21906bd0bd667fa1450a8",
+      "value": "2b3135353530313030",
+      "index": "0000000105f7a3ed53b4e5cec50cba791a48f3847c36acb259125a9e2bbb5d988e025867",
+      "index_text": "AAAAAQX3o-1TtOXOxQy6eRpI84R8NqyyWRJaniu7XZiOAlhn"
+    },
+    {
+      "description": "the same value in another field has another index",
+      "index_secret": "4e228d19df26b7729854dc8f52ade5287046347ee9a9ddfb27739331f329c6f7",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "callers.phone",
+      "version": 1,
+      "index_key": "a1653428119c5e4c0c31240cb4db9c84286b232f8c9dc6a1a1c549af454a6c67",
+      "value": "2b3135353530313030",
+      "index": "00000001c1a6bb510c70879af4ad444dfe4a685622cfe415b9b4ada40fd984597ee72ce2",
+      "index_text": "AAAAAcGmu1EMcIea9K1ETf5KaFYiz-QVubStpA_ZhFl-5yzi"
+    },
+    {
+      "description": "the same value and field in another organisation has another index",
+      "index_secret": "4e228d19df26b7729854dc8f52ade5287046347ee9a9ddfb27739331f329c6f7",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_0h6t3w9b2m5x8q1r4kzv",
+        "subject": ""
+      },
+      "field": "patients.phone",
+      "version": 1,
+      "index_key": "4a715418c3cf104c2de74aa51be8c93fd3674391cd939ed0791c0d6e601d6e8d",
+      "value": "2b3135353530313030",
+      "index": "0000000116f36185aadf189d415d6cb5f3d4005d24bfb5a13f7ee379c8f6fb0a832e8dde",
+      "index_text": "AAAAARbzYYWq3xidQV1stfPUAF0kv7WhP37jecj2-wqDLo3e"
+    },
+    {
+      "description": "the same value after the index secret rotated to version 2",
+      "index_secret": "f2269b8f7821318c61196327a198bb1c11839410f2567f7618b26b10c775062e",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "patients.phone",
+      "version": 2,
+      "index_key": "7537af2694420add0fb4e60eb94901328ff543783a898dae5a434364f1504449",
+      "value": "2b3135353530313030",
+      "index": "000000021d4add5727d45cdeafa4ecbad457163ae197f8b757678a85e564bec83013f9aa",
+      "index_text": "AAAAAh1K3Vcn1Fzer6TsutRXFjrhl_i3V2eKheVkvsgwE_mq"
+    },
+    {
+      "description": "a trigram of a value, for partial search",
+      "index_secret": "4e228d19df26b7729854dc8f52ade5287046347ee9a9ddfb27739331f329c6f7",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "patients.name.trigrams",
+      "version": 1,
+      "index_key": "a6d16d21a2e54c19ae9d2a2c2c5416fd7b217aa5962761821c2853c010523f46",
+      "value": "7a6f65",
+      "index": "00000001e7ba5364d6d530e2f5b5a45b258845018a876264e899e748d32eb4a9ad79b7da",
+      "index_text": "AAAAAee6U2TW1TDi9bWkWyWIRQGKh2Jk6JnnSNMutKmtebfa"
+    },
+    {
+      "description": "an empty value",
+      "index_secret": "4e228d19df26b7729854dc8f52ade5287046347ee9a9ddfb27739331f329c6f7",
+      "owner": {
+        "region": "us",
+        "environment": "live",
+        "account": "acc_7m2kq9x4c8v1w6tb3hzd",
+        "organisation": "org_5r8n2f6j1p9s4y7kc3ga",
+        "subject": ""
+      },
+      "field": "patients.phone",
+      "version": 1,
+      "index_key": "21fb22fbde666998c2ce800965e663320e1de411c9a21906bd0bd667fa1450a8",
+      "value": "",
+      "index": "00000001881529f7d18f7b18445ac78c90cf44988076e29f8f387e8adf8e3ecf13978d3c",
+      "index_text": "AAAAAYgVKffRj3sYRFrHjJDPRJiAduKfjzh-it-OPs8Tl408"
+    }
+  ]
+}
