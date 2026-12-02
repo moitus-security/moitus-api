@@ -1507,14 +1507,16 @@ components:
     AuditType:
       type: string
       description: |
-        What an entry records. data_key.store is a data key made to seal a stored object;
-        value.seal a value sealed through the API, one entry per value, its field sealed;
-        value.open a value's key lent to open it, one entry per value, its field sealed, the same
-        through the API and a library: whether the bytes then opened is the opener's to know (the
-        API answers does_not_open per item); key.rotate a key's rotation; object.hold and object.release an object version kept after
-        its subject's erasure, under retention or a legal hold, and its release; organisation.join
-        an organisation's keys made in a region other than its home. Version 1 may add types: a
-        client treats one it does not know as an event it does not show.
+        What an entry records. data_key.store is a data key made to seal a stored object; value.seal
+        a value sealed through the API, one entry per value, its field sealed; value.open a value's
+        key lent to open it, one entry per value, its field sealed, the same through the API and a
+        library: whether the bytes then opened is the opener's to know (the API answers
+        does_not_open per item); key.rotate a key's rotation; a presigned URL's use is its
+        operation's entry (object.read, object.write, object.delete) with the purpose "presigned",
+        as moitus never sees a URL being made; object.hold and object.release an object version kept
+        after its subject's erasure, under retention or a legal hold, and its release;
+        organisation.join an organisation's keys made in a region other than its home. Version 1 may
+        add types: a client treats one it does not know as an event it does not show.
       enum:
         - subject.create
         - data_key.lend
@@ -1527,7 +1529,6 @@ components:
         - object.write
         - object.read
         - object.delete
-        - object.presigned
         - object.hold
         - object.release
         - object.retention
