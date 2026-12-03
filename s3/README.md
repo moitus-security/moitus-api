@@ -163,6 +163,13 @@ Erasing a subject (`POST /v1/erasures`) is done at once: its keys are destroyed 
 region, its objects never open again, and they are deleted, keys and versions included, each
 deletion in the audit log. Nothing new is stored or sealed for it (`410 SubjectErased`).
 
+A delete marker is its key's subject's too: the subject of the version it hides or, when it hides
+none, the one the bucket's `prefix` rule names. It is deleted with the subject, so no key of an
+erased subject stays, and a delete that would add one for an erased subject answers
+`410 SubjectErased`. A key that keeps versions after an erasure (another subject's, or one under
+retention or a legal hold) has the newest of them as its latest; a key the erased subject had
+deleted stays deleted.
+
 An object version under retention or a legal hold is the one exception: before the subject's key
 is destroyed, the version's data key is re-wrapped under a hold key of its own, sealed under the
 region's root key, so it can still be read (`GetObject`, `HeadObject`), and nothing else, until its
