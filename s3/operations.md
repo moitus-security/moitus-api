@@ -16,25 +16,25 @@ table says so.
 | `GetBucketLocation` | the bucket's moitus region |
 | `GetBucketVersioning`, `PutBucketVersioning` | `Enabled` turns it on; `Suspended` is refused on a bucket with object lock; MFA delete is refused |
 | `GetObjectLockConfiguration`, `PutObjectLockConfiguration` | a default retention in `COMPLIANCE` mode, in days or years; only on a bucket created with object lock |
-| `GetBucketLifecycleConfiguration`, `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `Expiration` (`Days`, `Date`, `ExpiredObjectDeleteMarker`), `NoncurrentVersionExpiration`, `AbortIncompleteMultipartUpload`, filtered by `Prefix`; `Transition` and tag or size filters are refused |
-| `GetBucketCors`, `PutBucketCors`, `DeleteBucketCors` | so an app in a browser uploads and plays files through presigned URLs: origins named exactly (no `*`), methods `GET`, `HEAD`, `PUT`, `POST` (for multipart), headers and `MaxAgeSeconds` |
+| `GetBucketLifecycleConfiguration`, `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `Expiration` (`Days`, `Date`, `ExpiredObjectDeleteMarker`), `NoncurrentVersionExpiration`, `AbortIncompleteMultipartUpload`, filtered by `Prefix`; a rule whose `Status` is `Disabled` is kept, answered and never applied; `Transition`, tag or size filters and `NewerNoncurrentVersions` are refused. Unlike S3, a delete marker with no version left behind it is deleted only by `ExpiredObjectDeleteMarker`, never by a `Days` or `Date` expiration |
+| `GetBucketCors`, `PutBucketCors`, `DeleteBucketCors` | so an app in a browser uploads and plays files through presigned URLs: origins named exactly (no `*`), methods `GET`, `HEAD`, `PUT`, `POST` (for multipart), headers (a name, or one with a single `*`), `ExposeHeader`, `MaxAgeSeconds` and a rule's `ID`; a preflight (`OPTIONS`) is answered unsigned from these rules alone, and a refused one is `403 AccessDenied` whether the bucket exists or not; a signed response carries the CORS headers of the rule that allows its `Origin` |
 | `GetBucketEncryption` | always `AES256`, applied by moitus; `PutBucketEncryption` and `DeleteBucketEncryption` are refused |
 
 ## Objects
 
 | Operation | Notes |
 |---|---|
-| `PutObject` | up to 5 GiB; the subject by metadata or the bucket's rule; checksums and `Content-MD5` checked; `If-None-Match: *` and `If-Match` as S3 (conditional writes); `x-amz-object-lock-mode` (only `COMPLIANCE`), `-retain-until-date` and `-legal-hold`; `x-amz-acl` only `private`; `x-amz-storage-class` only `STANDARD`; tags refused |
+| `PutObject` | up to 5 GiB; the subject by metadata or the bucket's rule; checksums and `Content-MD5` checked; `If-None-Match: *` and `If-Match` as S3 (conditional writes); `x-amz-object-lock-mode` (only `COMPLIANCE`), `-retain-until-date` and `-legal-hold` (`ON` needs `admin`); `x-amz-acl` only `private`; `x-amz-storage-class` only `STANDARD`; tags refused |
 | `GetObject` | one byte range (`bytes=a-b`, `bytes=a-`, `bytes=-n`); several ranges are refused (`400 InvalidArgument`); `partNumber`; `versionId`; `If-Match`, `If-None-Match`, `If-Modified-Since`, `If-Unmodified-Since`; `response-content-type`, `-disposition`, `-cache-control`, `-expires`, `-language`, `-encoding` in presigned URLs; `x-amz-checksum-mode: ENABLED` |
 | `HeadObject` | as `GetObject`, without the body; the object's user metadata, opened |
 | `DeleteObject` | with or without `versionId`; a locked version is refused (`403 AccessDenied`) |
 | `DeleteObjects` | up to 1,000 keys, each answered on its own; `Content-MD5` or a checksum required, as S3 requires |
-| `CopyObject` | within one organisation and one region (a copy to a bucket in another region is refused, `400 InvalidRequest`: keys never leave their region); up to 5 GiB; `x-amz-metadata-directive` `COPY` or `REPLACE` (a new subject in the same organisation is sealed for it); `x-amz-copy-source-if-*` |
+| `CopyObject` | within one organisation and one region (a copy to a bucket in another region is refused, `400 InvalidRequest`: keys never leave their region); up to 5 GiB; `x-amz-metadata-directive` `COPY` or `REPLACE` (a new subject in the same organisation is sealed for it); `x-amz-copy-source-if-*`; the lock as for `PutObject` |
 | `ListObjectsV2` | `prefix`, `delimiter`, `max-keys` (up to 1,000), `start-after`, `continuation-token`, `fetch-owner`, `encoding-type=url` |
 | `ListObjects` | the first version of the listing, for the tools that still use it: `prefix`, `delimiter`, `marker`, `max-keys`, `encoding-type=url` |
 | `ListObjectVersions` | `prefix`, `delimiter`, `key-marker`, `version-id-marker`, `max-keys`, `encoding-type=url` |
-| `GetObjectRetention`, `PutObjectRetention` | `COMPLIANCE` only; a date can only move later; `x-amz-bypass-governance-retention` is refused |
-| `GetObjectLegalHold`, `PutObjectLegalHold` | `ON` or `OFF` |
+| `GetObjectRetention`, `PutObjectRetention` | `COMPLIANCE` only; a date can only move later; `x-amz-bypass-governance-retention` is refused; putting it needs `admin` |
+| `GetObjectLegalHold`, `PutObjectLegalHold` | `ON` or `OFF`; putting it needs `admin` |
 | `GetObjectAttributes` | `ETag`, `Checksum`, `ObjectParts`, `ObjectSize`, `StorageClass`; the ETag and checksums opened from their seal |
 
 ## Multipart uploads

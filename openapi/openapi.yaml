@@ -1394,14 +1394,22 @@ components:
         prefix: { type: string }
         expire_days: { type: integer, minimum: 1 }
         expire_date: { type: string, format: date }
+        expire_delete_markers:
+          type: boolean
+          description: A delete marker with no version left behind it is deleted (S3's ExpiredObjectDeleteMarker).
         noncurrent_expire_days: { type: integer, minimum: 1 }
         abort_incomplete_upload_days: { type: integer, minimum: 1 }
+        disabled:
+          type: boolean
+          default: false
+          description: The rule is kept and never applied (S3's Status Disabled).
 
     CorsRule:
       type: object
       additionalProperties: false
       required: [origins, methods]
       properties:
+        id: { type: string, maxLength: 255, description: "A name for the rule, kept and answered as given." }
         origins:
           type: array
           minItems: 1
@@ -1515,7 +1523,9 @@ components:
         operation's entry (object.read, object.write, object.delete) with the purpose "presigned",
         as moitus never sees a URL being made; object.hold and object.release an object version kept
         after its subject's erasure, under retention or a legal hold, and its release;
-        organisation.join an organisation's keys made in a region other than its home. Version 1 may
+        organisation.join an organisation's keys made in a region other than its home; object.expire a
+        deletion by the bucket's lifecycle (a version, a delete marker added or deleted, an incomplete
+        upload aborted), its caller "lifecycle". Version 1 may
         add types: a client treats one it does not know as an event it does not show.
       enum:
         - subject.create

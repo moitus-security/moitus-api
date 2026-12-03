@@ -41,7 +41,11 @@ moitus Control or through `POST /v1/access-keys`):
   signature covers: whoever holds the URL cannot choose another subject or lock the object;
 - a request whose date is more than 15 minutes from moitus's clock is refused
   (`403 RequestTimeTooSkewed`);
-- anonymous requests are refused (`403 AccessDenied`): no bucket or object is ever public.
+- anonymous requests are refused (`403 AccessDenied`): no bucket or object is ever public. The one
+  unsigned request answered is a browser's CORS preflight (`OPTIONS` with `Origin` and
+  `Access-Control-Request-Method`), from the bucket's CORS rules alone and never with anything the
+  bucket holds: a preflight no rule allows, for a bucket that exists or not, is refused with the
+  same `403 AccessDenied`.
 
 moitus keeps each secret sealed under an authentication key held by the region's key store, and
 opens it only to check a signature: never plain in its database or its backups. Its own logs never
@@ -56,8 +60,11 @@ limit (900 seconds by default, a setting of at most 3,600): a longer one is refu
 
 Each access key belongs to an account or to one of its organisations, is `test` or `live`, and has
 scopes. The S3 API needs the `files` scope; a bucket's configuration writes (`CreateBucket`,
-`DeleteBucket`, and putting its versioning, object lock, lifecycle or CORS) need `admin` as well,
-and are refused without it (`403 AccessDenied`). A key may also be limited to some buckets. A key sees
+`DeleteBucket`, and putting its versioning, object lock, lifecycle or CORS), a version's retention
+and legal hold (`PutObjectRetention`, `PutObjectLegalHold`), and a legal hold at a write
+(`x-amz-object-lock-legal-hold: ON`) need `admin` as well, and are refused without it
+(`403 AccessDenied`). A retention date at a write needs only `files`: it is bounded by the
+installation's maximum retention, and a legal hold has no date to bound. A key may also be limited to some buckets. A key sees
 only its own environment's buckets, and only its organisation's (an account's key, every
 organisation of the account). An access key id is `MOL` (live) or `MOT` (test) and 17 more
 characters of `A-Z` and `2-7`: 20 in all, as S3 libraries expect.
@@ -177,8 +184,11 @@ region to confirm the subject is registered and not erased; when it cannot, the 
   (`400 InvalidRequest`): moitus has no way around a retention.
 - **Legal hold** (`ON`, `OFF`) keeps an object version past its retention date until it is lifted.
 - **Lifecycle:** expiration by days or by date, by prefix, of current and noncurrent versions, and
-  the abort of incomplete multipart uploads. Each deletion it makes is in the audit log. Transitions
-  between storage classes are refused (`501 NotImplemented`).
+  the abort of incomplete multipart uploads. It never deletes a version under retention or a legal
+  hold. Each deletion it makes is in the audit log (`object.expire`, its caller `lifecycle`). A
+  rule that is `Disabled` is kept and never applied. A delete marker with no version left behind
+  it is deleted only by a rule's `ExpiredObjectDeleteMarker`. Transitions between storage classes
+  are refused (`501 NotImplemented`).
 - Deleting a locked version is refused (`403 AccessDenied`). Deleting a locked object without a
   version id adds a delete marker, as S3 does.
 
