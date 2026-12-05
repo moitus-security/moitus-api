@@ -95,8 +95,9 @@ signature      = ECDSA P-256 over SHA-256(rotation bytes) with the retiring key,
 
 with the public key its 65-byte uncompressed point and `since` written as an entry's `at`. The
 next key is published with `rotated_from`, the retiring key's id, and `rotation_signature`; the
-retiring key's `until` is the next key's `since`. The retiring key's private half is destroyed at
-the rotation: from then on it signs nothing.
+retiring key's `until` is the next key's `since`. The retiring key's private half is deleted
+from the vault's database at the rotation, and from then on it signs nothing; a copy in a backup
+of the vault lasts as long as that backup.
 
 ## Checking an export
 
@@ -104,8 +105,10 @@ the rotation: from then on it signs nothing.
    that was not among them later, unless it arrives through a channel the organisation trusts or
    through a rotation: a published key whose `rotated_from` is a pinned key and whose
    `rotation_signature` checks with it is pinned in turn, and the pinned key's `until` becomes its
-   `since`; rotations are followed in order. A head signed outside its key's `since` and `until`
-   is refused.
+   `since`; rotations are followed in order. Each key is rotated once: a rotation is refused when
+   a pinned key already names the same `rotated_from`, or when the retiring key's `until` is
+   already another time than the next key's `since`. A head signed outside its key's `since` and
+   `until` is refused.
 2. Start from 32 zero bytes, or from the last head already checked.
 3. For each entry in order: `seq` follows the previous one, `prev` is the hash so far, and the
    entry's hash is the hash of its bytes.
