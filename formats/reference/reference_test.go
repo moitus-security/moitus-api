@@ -31,6 +31,8 @@ func TestTheVectorsAreTheFormats(t *testing.T) {
 				checkHead(t, a.PublicKey, a.Chains[i].Head)
 				fresh.Chains[i].Head.Signature = a.Chains[i].Head.Signature
 			}
+			checkSignature(t, a.PublicKey, a.Rotation.Bytes, a.Rotation.Signature, "the rotation")
+			fresh.Rotation.Signature = a.Rotation.Signature
 			if a.OtherAccount.Entry.Hash == a.Chains[0].Entries[0].Hash {
 				t.Error("the same entry in another account hashes the same")
 			}
@@ -43,16 +45,21 @@ func TestTheVectorsAreTheFormats(t *testing.T) {
 }
 
 func checkHead(t *testing.T, publicKey string, head headJSON) {
+	checkSignature(t, publicKey, head.Bytes, head.Signature, "the audit head")
+}
+
+func checkSignature(t *testing.T, publicKey, bytesHex, signatureHex, what string) {
+	t.Helper()
 	pub, _ := hex.DecodeString(publicKey)
 	key, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), pub)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, _ := hex.DecodeString(head.Bytes)
-	sig, _ := hex.DecodeString(head.Signature)
+	b, _ := hex.DecodeString(bytesHex)
+	sig, _ := hex.DecodeString(signatureHex)
 	d := sha256.Sum256(b)
 	if !ecdsa.VerifyASN1(key, d[:], sig) {
-		t.Error("the audit head's signature does not verify")
+		t.Errorf("%s's signature does not verify", what)
 	}
 }
 

@@ -346,6 +346,10 @@ func headBytes(region, account, organisation, environment string, seq uint64, ha
 		u64(seq), hash, []byte(signedAt), []byte(keyID))
 }
 
+func rotationBytes(from, id string, public []byte, since string) []byte {
+	return binding("audit-key-rotation", []byte(from), []byte(id), public, []byte(since))
+}
+
 func gcm(key []byte) cipher.AEAD {
 	b, err := aes.NewCipher(key)
 	if err != nil {

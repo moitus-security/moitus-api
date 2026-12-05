@@ -999,6 +999,12 @@ paths:
                           description: The uncompressed point, base64url.
                         since: { type: string, format: date-time }
                         until: { type: string, format: date-time }
+                        rotated_from:
+                          type: string
+                          description: The key it replaced, which signed it (formats/audit.md, "Rotating the signing key").
+                        rotation_signature:
+                          type: string
+                          description: The retiring key's signature of the rotation's bytes, ASN.1 DER, base64url.
 
 components:
   securitySchemes:

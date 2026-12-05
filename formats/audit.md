@@ -80,11 +80,32 @@ signature  = ECDSA P-256 over SHA-256(head bytes), ASN.1 DER
 The signing keys are held by the region's key store and published by their id, each with the
 time it signs from (`since`) and, once retired, until (`until`), at `GET /v1/audit/keys`.
 
+An entry is tamper-evident once a signed head covers it: at most the signing interval after it is
+written, or at once for an export, which carries a head signed for it.
+
+## Rotating the signing key
+
+The key that retires signs the next one, so an organisation that pins the old key takes the new
+one from the published keys alone:
+
+```
+rotation bytes = binding("audit-key-rotation", retiring key id, next key id, next public key, next since)
+signature      = ECDSA P-256 over SHA-256(rotation bytes) with the retiring key, ASN.1 DER
+```
+
+with the public key its 65-byte uncompressed point and `since` written as an entry's `at`. The
+next key is published with `rotated_from`, the retiring key's id, and `rotation_signature`; the
+retiring key's `until` is the next key's `since`. The retiring key's private half is destroyed at
+the rotation: from then on it signs nothing.
+
 ## Checking an export
 
 1. **Pin the keys.** Keep the signing keys from a first `GET /v1/audit/keys`, and refuse a key
-   that was not among them later, unless it arrives through a channel the organisation trusts. A
-   head signed outside its key's `since` and `until` is refused.
+   that was not among them later, unless it arrives through a channel the organisation trusts or
+   through a rotation: a published key whose `rotated_from` is a pinned key and whose
+   `rotation_signature` checks with it is pinned in turn, and the pinned key's `until` becomes its
+   `since`; rotations are followed in order. A head signed outside its key's `since` and `until`
+   is refused.
 2. Start from 32 zero bytes, or from the last head already checked.
 3. For each entry in order: `seq` follows the previous one, `prev` is the hash so far, and the
    entry's hash is the hash of its bytes.
@@ -103,3 +124,6 @@ time it signs from (`since`) and, once retired, until (`until`), at `GET /v1/aud
 - `other_account`: the organisation chain's first entry as another account's, with its other hash;
 - `public_key`: the uncompressed point, in hex, that checks both heads. The signing key is a test
   key (`test-audit-1`); it signs nothing else.
+- `rotation`: `test-audit-1` rotated to `test-audit-2`: the next key as `GET /v1/audit/keys`
+  publishes it (its public key in hex here), the rotation's bytes and its signature, which checks
+  with `public_key`.

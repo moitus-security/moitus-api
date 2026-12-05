@@ -364,6 +364,44 @@ type auditVectors struct {
 	OtherAccount struct {
 		Entry Entry `json:"entry"`
 	} `json:"other_account"`
+	Rotation rotationJSON `json:"rotation"`
+}
+
+type rotationJSON struct {
+	Key struct {
+		ID          string `json:"id"`
+		Algorithm   string `json:"algorithm"`
+		PublicKey   string `json:"public_key"`
+		Since       string `json:"since"`
+		RotatedFrom string `json:"rotated_from"`
+	} `json:"key"`
+	Bytes     string `json:"bytes"`
+	Signature string `json:"signature"`
+}
+
+// The next key of the rotation vector, a test key too.
+var nextAuditKey = fixed("audit signing key 2", 32)
+
+func rotation(retiring *ecdsa.PrivateKey) rotationJSON {
+	next, err := ecdsa.ParseRawPrivateKey(elliptic.P256(), nextAuditKey)
+	if err != nil {
+		panic(err)
+	}
+	pub, err := next.PublicKey.Bytes()
+	if err != nil {
+		panic(err)
+	}
+	var r rotationJSON
+	r.Key.ID, r.Key.Algorithm, r.Key.PublicKey, r.Key.Since, r.Key.RotatedFrom = "test-audit-2", "ecdsa-p256-sha256", hx(pub), "2026-12-03T00:00:00.000Z", "test-audit-1"
+	b := rotationBytes(r.Key.RotatedFrom, r.Key.ID, pub, r.Key.Since)
+	r.Bytes = hx(b)
+	digest := sha256.Sum256(b)
+	sig, err := ecdsa.SignASN1(rand.Reader, retiring, digest[:])
+	if err != nil {
+		panic(err)
+	}
+	r.Signature = hx(sig)
+	return r
 }
 
 // The audit vectors' signing key, published here so the signature can be checked: it signs
@@ -421,6 +459,7 @@ func audit() auditVectors {
 	other.Account = "acc_3q8w1e6r9t2y5u4i7o0p"
 	other.Hash = hx(entryHash(other, make([]byte, 32)))
 	v.OtherAccount.Entry = other
+	v.Rotation = rotation(priv)
 	return v
 }
 
