@@ -35,7 +35,8 @@ Each entry has these fields, in this order; a field that does not apply is empty
 | `object` | what the entry is about, **sealed** (below), in its text form |
 
 An export gives each entry with these fields and two more: `prev`, the previous entry's hash, and
-`hash`, its own, both in hex.
+`hash`, its own, both in hex. An entry of type `audit.restored` has six fields more, in its
+`restored` object, which no other type has (below, "A restored chain").
 
 **The sealed object.** Names of objects and fields, the ids callers give the objects they open
 keys for, and a file's hash can all be personal data, so the chain holds and covers them sealed:
@@ -61,21 +62,30 @@ entry bytes = binding("audit-entry", previous hash, uint64 seq, at, region, acco
 hash        = SHA-256(entry bytes)
 ```
 
-using the binding's encoding (binding.md): every field length-prefixed, text as UTF-8. The first
-entry's previous hash is 32 zero bytes.
+using the binding's encoding (binding.md): every field length-prefixed, text as UTF-8. A hash is
+its 32 bytes; the first entry's previous hash is 32 zero bytes. An `audit.restored` entry's bytes
+add its own fields after the object:
+
+```
+restored entry bytes = entry bytes || lp(uint64 restores) || lp(uint64 checked_seq) || lp(uint64 restored_seq)
+                       || lp(restored_hash) || lp(uint64 signed_seq) || lp(signed_hash)
+```
 
 ## The signed head
 
 At an interval (a setting) and with every export, the vault signs the latest entry of each chain.
-It keeps, apart from the database, the last `seq` and hash it signed for each chain, and signs a
-new head only once it has checked that the entries since then extend it: each `prev` is the hash
-before it and `seq` has no gap. A chain that does not extend what it signed is refused and raises
-an alarm, so whoever can write the database cannot have a rewritten chain signed.
+It keeps, apart from the audit database, the heads it signed for each chain, and signs a new head
+only once it has checked that the entries since the last extend it: each `prev` is the hash before
+it and `seq` has no gap. A chain that does not extend what it signed is refused and raises an
+alarm, so whoever can write the audit database cannot have a rewritten chain signed.
 
 ```
-head bytes = binding("audit-head", region, account, organisation, environment, uint64 seq, hash, signed_at, key id)
+head bytes = binding("audit-head", region, account, organisation, environment, uint64 seq, hash,
+                     uint64 restores, signed_at, key id)
 signature  = ECDSA P-256 over SHA-256(head bytes), ASN.1 DER
 ```
+
+with `restores` the chain's count of accepted restores (below), 0 until the first.
 
 The signing keys are held by the region's key store and published by their id, each with the
 time it signs from (`since`) and, once retired, until (`until`), at `GET /v1/audit/keys`.
@@ -99,6 +109,53 @@ retiring key's `until` is the next key's `since`. The retiring key's private hal
 from the vault's database at the rotation, and from then on it signs nothing; a copy in a backup
 of the vault lasts as long as that backup.
 
+## A restored chain
+
+When the audit database is restored from a backup, a chain ends at an entry R, behind the last
+head the vault signed for it, S. The entries after R that the vault signed are lost, and so are
+any written after S and never signed. The vault refuses to sign the chain and raises the alarm, as
+for any chain that does not extend what it signed, until an operator accepts the restore. moitus
+keeps answering meanwhile, so the chain may already hold new entries after R, under the numbers of
+lost ones.
+
+The vault keeps every head it signs for a set period, longer than the audit database's backups are
+kept, and after it the last head of each day; it never thins a chain that does not extend its last
+head, nor a head an acceptance names. The operator accepts each chain with the time of the backup.
+R is the chain's last entry the audit database wrote at or before that time, by the time it writes
+beside each entry under the chain's lock, from its own clock and outside the entry's hash (an
+entry's `at` is when the act happened, and may be earlier: an entry written after the restore can
+carry an `at` before the backup). The vault refuses the acceptance as a rewrite unless every head
+it kept on the chain's current line (heads of the current count, and of an earlier count up to
+every later restore's R) at or before R, or signed before the backup's time, still matches the
+chain; B is the latest of those at or before R. It
+records the acceptance in its own database, appends one entry of type `audit.restored`, at N after
+the chain's last, and signs a head over it at once. It never signs a chain holding an
+`audit.restored` entry it has not recorded.
+
+The entry's `caller` is `operator:<id>`, the operator as stated at the acceptance, with `<id>` an
+opaque id of 1 to 64 characters, `^[a-z0-9][a-z0-9._-]{0,63}$`, never a name or an email; its
+`request_id` starts `rst_`; its `at` is the vault's clock. Its own fields:
+
+| Field | |
+|---|---|
+| `restores` | the chain's count of accepted restores, this one included; it only rises |
+| `checked_seq` | B, or 0 when the vault kept no head at or before R |
+| `restored_seq` | R, the last entry the restore kept, or 0 |
+| `restored_hash` | the chain's hash at R (32 zero bytes when R is 0) |
+| `signed_seq` | S, the last entry the vault had signed before the restore |
+| `signed_hash` | the hash S's head signed |
+
+So, plainly:
+
+- entries 1 to B are as heads the vault kept signed them;
+- entries B+1 to R are the backup's, as it kept them: signed before, and not checked again;
+- entries R+1 to S, and any written after S and never signed, are lost;
+- entries R+1 to N−1 were first signed at the acceptance: their content and times are the audit
+  database's.
+
+Every head after the acceptance carries the new count. A reader of the events that sees the count
+rise reads again from R+1: the numbers after R now name other entries.
+
 ## Checking an export
 
 1. **Pin the keys.** Keep the signing keys from a first `GET /v1/audit/keys`, and refuse a key
@@ -109,13 +166,34 @@ of the vault lasts as long as that backup.
    a pinned key already names the same `rotated_from`, or when the retiring key's `until` is
    already another time than the next key's `since`. A head signed outside its key's `since` and
    `until` is refused.
-2. Start from 32 zero bytes, or from the last head already checked.
+2. Start from 32 zero bytes and a count of 0, or from the last head already checked: its `seq`,
+   hash and count (`restores`).
 3. For each entry in order: `seq` follows the previous one, `prev` is the hash so far, and the
-   entry's hash is the hash of its bytes.
-4. The last entry's hash and `seq` are the signed head's, and the signature checks with the pinned
-   key its id names.
-5. **Refuse a rollback.** Keep the last head checked. A head with a lower `seq`, or the same `seq`
-   and another hash, is refused: the chain was rewritten.
+   entry's hash is the hash of its bytes. Only an `audit.restored` entry has `restored`, and in it:
+   `restores` is above the count so far, and becomes it; `checked_seq` ≤ `restored_seq` <
+   `signed_seq`, and `restored_seq` < the entry's `seq`; `restored_seq` is not before the entry
+   the export starts after, nor before the previous `audit.restored` entry; and `restored_hash` is
+   the chain's hash at `restored_seq`.
+4. The last entry's hash and `seq` are the signed head's, its count is the head's `restores`, and
+   the signature checks with the pinned key its id names.
+5. **Refuse a rollback.** Keep the last head checked. The export's head is refused when the last
+   head has a higher count, or the same count and a higher `seq`, or the same count and `seq` and
+   another hash: the chain was rewritten. A lower count is a restore since (6).
+6. **After a restore.** Ask the export from the last head's `seq` + 1 with its count
+   (`restores`). When the chain's count has risen since, let E be the `audit.restored` entry whose
+   count is one above the last head's, and R its `restored_seq`: moitus starts the export at R+1
+   when that is earlier than asked, and at 1 when E is no longer in the chain (a later restore
+   lost it). Then:
+   - the export holds E, unless it starts at 1 and no entry in it has E's count;
+   - when the last head's `seq` is at most E's R, the check starts from the last head, as in 2;
+   - otherwise the last head was of entries since lost: its `seq` is at most E's `signed_seq`, and
+     when its `seq` is `signed_seq`, its hash is E's `signed_hash`; the export starts at R+1 and the check from
+     the first entry's `prev`, which E's `restored_hash` must be;
+   - when E was lost, the last head is of a line lost to a later restore: only its count is
+     checked, and the chain from entry 1.
+
+A restore is not a failed check: the checker reports each one (its count, B, R, S and N, and who
+accepted it) and treats a count the organisation has not acknowledged as needing its attention.
 
 ## Test vectors
 
@@ -130,3 +208,16 @@ of the vault lasts as long as that backup.
 - `rotation`: `test-audit-1` rotated to `test-audit-2`: the next key as `GET /v1/audit/keys`
   publishes it (its public key in hex here), the rotation's bytes and its signature, which checks
   with `public_key`.
+- `restored`: chains after restores, each in full from entry 1 with its signed head, and `before`,
+  the head signed over the line the restore cut, which the chain's head supersedes: the
+  organisation's chain restored to entry 3 (B 2, S 5) with one entry written since; the account's
+  chain restored from an empty backup (R 0, so `restored_hash` is 32 zero bytes); and the first
+  restored again to entry 4, losing its `audit.restored` entry, so its count goes from 0 to 2 and
+  a head of count 0 is of a lost line.
+- `refused`: exports every checker refuses, each with the last head checked (`last`, or null when
+  checked from entry 1), the export's entries from where it starts, and its signed head: a head
+  whose count is below the last head's; an `audit.restored` entry whose count does not rise; a
+  `restored_hash` that is not the chain's hash at R; `checked_seq` after `restored_seq`;
+  `restored_seq` not before `signed_seq`; a head whose count is not its last `audit.restored`
+  entry's; a last head of the lost line at `signed_seq` with another hash than `signed_hash`; an
+  `audit.restored` entry without `restored`; and `restored` on an entry of another type.

@@ -903,8 +903,12 @@ paths:
         The organisation's chain; with an account's key and no
         `Moitus-Organisation`, the account's own chain (formats/audit.md). Objects are sealed in
         the log; with `open_names=true`, each is also given opened while its subject exists, and
-        that is itself recorded.
+        that is itself recorded. Each page says the chain's count of accepted restores: a reader
+        that sees it rise reads again from the `audit.restored` entry's `restored_seq` + 1
+        (`from_seq`), as the numbers after it now name other entries (formats/audit.md, "A
+        restored chain").
       parameters:
+        - { name: from_seq, in: query, schema: { type: integer, minimum: 1 } }
         - { name: from, in: query, schema: { type: string, format: date-time } }
         - { name: to, in: query, schema: { type: string, format: date-time } }
         - { name: subject, in: query, schema: { $ref: "#/components/schemas/SubjectId" } }
@@ -921,9 +925,10 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [items]
+                required: [items, restores]
                 properties:
                   items: { type: array, items: { $ref: "#/components/schemas/AuditEntry" } }
+                  restores: { type: integer, minimum: 0, description: "The chain's count of accepted restores." }
                   next_cursor: { $ref: "#/components/schemas/Cursor" }
         default: { $ref: "#/components/responses/Problem" }
 
@@ -936,9 +941,13 @@ paths:
       summary: Export the organisation's chain, with a signed head, to check it (formats/audit.md)
       description: |
         The `audit` scope. One entry per line, in order, from `from_seq` (1 by default) to the
-        latest, then a last line `{"head": …}`, signed for this export.
+        latest, then a last line `{"head": …}`, signed for this export. `restores` is the count of
+        the head `from_seq` follows: when the chain's count has risen since, the export starts
+        earlier, after the restored entry's `restored_seq`, or at 1 when that entry was lost to a
+        later restore (formats/audit.md, "Checking an export", 6).
       parameters:
         - { name: from_seq, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: restores, in: query, schema: { type: integer, minimum: 0, default: 0 } }
       responses:
         "200":
           description: The chain, as JSON lines.
@@ -1531,7 +1540,9 @@ components:
         after its subject's erasure, under retention or a legal hold, and its release;
         organisation.join an organisation's keys made in a region other than its home; object.expire a
         deletion by the bucket's lifecycle (a version, a delete marker added or deleted, an incomplete
-        upload aborted), its caller "lifecycle". Version 1 may
+        upload aborted), its caller "lifecycle"; audit.restored the chain going on after the audit
+        database was restored from a backup, accepted by an operator, its caller "operator:<id>" (an opaque id, never a name or an email),
+        with what the restore kept and lost (formats/audit.md, "A restored chain"). Version 1 may
         add types: a client treats one it does not know as an event it does not show.
       enum:
         - subject.create
@@ -1562,6 +1573,7 @@ components:
         - erasure.organisation
         - erasure.done
         - audit.names_opened
+        - audit.restored
         - auth.refused
 
     AuditEntry:
@@ -1589,6 +1601,18 @@ components:
         bucket: { type: string }
         purpose: { type: string }
         object: { type: string, description: "The object's or field's name, or the caller's object id, with a file's hash: sealed (formats/audit.md)." }
+        restored:
+          type: object
+          additionalProperties: false
+          description: Only an audit.restored entry's, and part of its hash (formats/audit.md, "A restored chain").
+          required: [restores, checked_seq, restored_seq, restored_hash, signed_seq, signed_hash]
+          properties:
+            restores: { type: integer, minimum: 1, description: "The chain's count of accepted restores, this one included." }
+            checked_seq: { type: integer, minimum: 0, description: "B: up to here, the chain is as heads the vault kept signed it." }
+            restored_seq: { type: integer, minimum: 0, description: "R: the last entry the restore kept; B+1 to R are the backup's." }
+            restored_hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+            signed_seq: { type: integer, minimum: 1, description: "S: the last entry signed before the restore; R+1 to S are lost, with any written after S and never signed." }
+            signed_hash: { type: string, pattern: "^[0-9a-f]{64}$" }
         prev: { type: string, pattern: "^[0-9a-f]{64}$" }
         hash: { type: string, pattern: "^[0-9a-f]{64}$" }
         object_name:
@@ -1601,7 +1625,7 @@ components:
     AuditHead:
       type: object
       additionalProperties: false
-      required: [region, account, organisation, environment, seq, hash, signed_at, key_id, signature]
+      required: [region, account, organisation, environment, seq, hash, restores, signed_at, key_id, signature]
       properties:
         region: { $ref: "#/components/schemas/Region" }
         account: { $ref: "#/components/schemas/AccountId" }
@@ -1611,6 +1635,7 @@ components:
         environment: { $ref: "#/components/schemas/Environment" }
         seq: { type: integer, minimum: 0 }
         hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+        restores: { type: integer, minimum: 0, description: "The chain's count of accepted restores (formats/audit.md)." }
         signed_at: { type: string }
         key_id: { type: string }
         signature: { type: string, description: "ECDSA P-256 over SHA-256 of the head's bytes, ASN.1 DER, base64url." }

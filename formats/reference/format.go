@@ -11,6 +11,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 )
@@ -314,8 +315,20 @@ type Entry struct {
 	Purpose      string `json:"purpose"`
 	Bucket       string `json:"bucket"`
 	Object       string `json:"object"` // the sealed object (auditObject), in its text form, or ""
-	Prev         string `json:"prev"`   // the previous entry's hash, hex
-	Hash         string `json:"hash"`   // this entry's hash, hex
+	// Only an audit.restored entry's: what the restore it records kept and lost.
+	Restored *Restored `json:"restored,omitempty"`
+	Prev     string    `json:"prev"` // the previous entry's hash, hex
+	Hash     string    `json:"hash"` // this entry's hash, hex
+}
+
+// Restored is an audit.restored entry's own fields (formats/audit.md, "A restored chain").
+type Restored struct {
+	Restores     uint64 `json:"restores"`
+	CheckedSeq   uint64 `json:"checked_seq"`
+	RestoredSeq  uint64 `json:"restored_seq"`
+	RestoredHash string `json:"restored_hash"` // hex, 32 bytes
+	SignedSeq    uint64 `json:"signed_seq"`
+	SignedHash   string `json:"signed_hash"` // hex, 32 bytes
 }
 
 func entryBytes(e Entry, prev []byte) []byte {
@@ -323,11 +336,26 @@ func entryBytes(e Entry, prev []byte) []byte {
 	if e.KeyVersion != 0 {
 		version = u32(e.KeyVersion)
 	}
-	return binding("audit-entry",
+	b := binding("audit-entry",
 		prev, u64(e.Seq), []byte(e.At), []byte(e.Region), []byte(e.Account), []byte(e.Organisation), []byte(e.Environment),
 		[]byte(e.Type), []byte(e.Result), []byte(e.Error), []byte(e.Caller), []byte(e.ActingAs),
 		[]byte(e.RequestID), []byte(e.Subject), version, []byte(e.Purpose), []byte(e.Bucket),
 		[]byte(e.Object))
+	if r := e.Restored; r != nil {
+		for _, f := range [][]byte{u64(r.Restores), u64(r.CheckedSeq), u64(r.RestoredSeq), unhex32(r.RestoredHash),
+			u64(r.SignedSeq), unhex32(r.SignedHash)} {
+			b = append(b, lp(f)...)
+		}
+	}
+	return b
+}
+
+func unhex32(s string) []byte {
+	b, err := hex.DecodeString(s)
+	if err != nil || len(b) != 32 {
+		panic(fmt.Sprintf("a hash of 32 bytes: %q", s))
+	}
+	return b
 }
 
 // auditObject is what an entry's object holds before it is sealed: the object's or field's name
@@ -341,9 +369,9 @@ func entryHash(e Entry, prev []byte) []byte {
 	return h[:]
 }
 
-func headBytes(region, account, organisation, environment string, seq uint64, hash []byte, signedAt, keyID string) []byte {
+func headBytes(region, account, organisation, environment string, seq uint64, hash []byte, restores uint64, signedAt, keyID string) []byte {
 	return binding("audit-head", []byte(region), []byte(account), []byte(organisation), []byte(environment),
-		u64(seq), hash, []byte(signedAt), []byte(keyID))
+		u64(seq), hash, u64(restores), []byte(signedAt), []byte(keyID))
 }
 
 func rotationBytes(from, id string, public []byte, since string) []byte {

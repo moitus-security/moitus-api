@@ -345,6 +345,7 @@ type headJSON struct {
 	Environment  string `json:"environment"`
 	Seq          uint64 `json:"seq"`
 	Hash         string `json:"hash"`
+	Restores     uint64 `json:"restores"`
 	SignedAt     string `json:"signed_at"`
 	KeyID        string `json:"key_id"`
 	Bytes        string `json:"bytes"`
@@ -364,7 +365,28 @@ type auditVectors struct {
 	OtherAccount struct {
 		Entry Entry `json:"entry"`
 	} `json:"other_account"`
-	Rotation rotationJSON `json:"rotation"`
+	Rotation rotationJSON  `json:"rotation"`
+	Restored []restoreJSON `json:"restored"`
+	Refused  []refusedJSON `json:"refused"`
+}
+
+// An export every checker refuses: the last head checked (or none), the export's entries from
+// where it starts, and its signed head. want is the reference checker's refusal.
+type refusedJSON struct {
+	Description string    `json:"description"`
+	Last        *headJSON `json:"last"`
+	Entries     []Entry   `json:"entries"`
+	Head        headJSON  `json:"head"`
+	want        error
+}
+
+// A chain after a restore, in full from entry 1, and the head signed over the line the restore
+// cut, which the chain's head supersedes.
+type restoreJSON struct {
+	Description string   `json:"description"`
+	Entries     []Entry  `json:"entries"`
+	Head        headJSON `json:"head"`
+	Before      headJSON `json:"before"`
 }
 
 type rotationJSON struct {
@@ -408,7 +430,7 @@ func rotation(retiring *ecdsa.PrivateKey) rotationJSON {
 // nothing else.
 var auditKey = fixed("audit signing key", 32)
 
-func chain(desc string, account, organisation string, es []Entry, signedAt string, priv *ecdsa.PrivateKey) chainJSON {
+func chain(desc string, account, organisation string, es []Entry, restores uint64, signedAt string, priv *ecdsa.PrivateKey) chainJSON {
 	prev := make([]byte, 32)
 	for i := range es {
 		es[i].Region, es[i].Account, es[i].Organisation, es[i].Environment = acme.Region, account, organisation, acme.Environment
@@ -417,8 +439,13 @@ func chain(desc string, account, organisation string, es []Entry, signedAt strin
 		es[i].Hash = hx(prev)
 	}
 	head := headJSON{Region: acme.Region, Account: account, Organisation: organisation, Environment: acme.Environment,
-		Seq: es[len(es)-1].Seq, Hash: hx(prev), SignedAt: signedAt, KeyID: "test-audit-1"}
-	b := headBytes(head.Region, head.Account, head.Organisation, head.Environment, head.Seq, prev, head.SignedAt, head.KeyID)
+		Seq: es[len(es)-1].Seq, Hash: hx(prev), Restores: restores, SignedAt: signedAt, KeyID: "test-audit-1"}
+	return chainJSON{desc, es, signHead(head, priv)}
+}
+
+// signHead writes a head's bytes and signs them.
+func signHead(head headJSON, priv *ecdsa.PrivateKey) headJSON {
+	b := headBytes(head.Region, head.Account, head.Organisation, head.Environment, head.Seq, unhex32(head.Hash), head.Restores, head.SignedAt, head.KeyID)
 	head.Bytes = hx(b)
 	digest := sha256.Sum256(b)
 	sig, err := ecdsa.SignASN1(rand.Reader, priv, digest[:])
@@ -426,7 +453,7 @@ func chain(desc string, account, organisation string, es []Entry, signedAt strin
 		panic(err)
 	}
 	head.Signature = hx(sig)
-	return chainJSON{desc, es, head}
+	return head
 }
 
 func audit() auditVectors {
@@ -449,18 +476,109 @@ func audit() auditVectors {
 		{Seq: 3, At: "2026-12-02T09:03:00.000Z", Type: "data_key.open", Result: "ok", Caller: "MOLQ4X7K2W6E3R5T2Y6U", RequestID: "req_03", Subject: acme.Subject, KeyVersion: 1, Purpose: "support", Object: sealed("nonce case", "case-5521", nil)},
 		{Seq: 4, At: "2026-12-02T09:05:00.000Z", Type: "object.read", Result: "refused", Error: "forbidden", Caller: "MOLD3F6G2H5J7K4L2M3N", RequestID: "req_04", Subject: acme.Subject, Bucket: "acme-calls", Object: recording},
 		{Seq: 5, At: "2026-12-02T09:06:00.000Z", Type: "erasure.subject", Result: "ok", Caller: "MOLZ5C3V7B2N4M6K3J7H", ActingAs: acme.Account, RequestID: "req_05", Subject: acme.Subject, KeyVersion: 1},
-	}, "2026-12-02T10:00:00.000Z", priv)
+	}, 0, "2026-12-02T10:00:00.000Z", priv)
 	account := chain("the account's own chain: organisation empty", acme.Account, "", []Entry{
 		{Seq: 1, At: "2026-12-02T08:00:00.000Z", Type: "organisation.create", Result: "ok", Caller: "MOLZ5C3V7B2N4M6K3J7H", RequestID: "req_a1"},
 		{Seq: 2, At: "2026-12-02T08:01:00.000Z", Type: "access_key.create", Result: "ok", Caller: "MOLZ5C3V7B2N4M6K3J7H", RequestID: "req_a2"},
-	}, "2026-12-02T10:00:00.000Z", priv)
+	}, 0, "2026-12-02T10:00:00.000Z", priv)
 	v := auditVectors{PublicKey: hx(pub), Chains: []chainJSON{organisation, account}}
 	other := organisation.Entries[0]
 	other.Account = "acc_3q8w1e6r9t2y5u4i7o0p"
 	other.Hash = hx(entryHash(other, make([]byte, 32)))
 	v.OtherAccount.Entry = other
 	v.Rotation = rotation(priv)
+	v.Restored = restores(organisation, account, priv)
+	v.Refused = refused(organisation, v.Restored[0], priv)
 	return v
+}
+
+// changed copies a chain's entries, its audit.restored fields too, for change apart from it.
+func changed(es []Entry) []Entry {
+	out := make([]Entry, len(es))
+	copy(out, es)
+	for i := range out {
+		if r := out[i].Restored; r != nil {
+			c := *r
+			out[i].Restored = &c
+		}
+	}
+	return out
+}
+
+func refused(organisation chainJSON, first restoreJSON, priv *ecdsa.PrivateKey) []refusedJSON {
+	restored := func(desc string, restores uint64, change func(*Restored), want error) refusedJSON {
+		es := changed(first.Entries)
+		if change != nil {
+			change(es[4].Restored)
+		}
+		c := chain(desc, acme.Account, acme.Organisation, es, restores, first.Head.SignedAt, priv)
+		return refusedJSON{c.Description, nil, c.Entries, c.Head, want}
+	}
+	withoutFields := changed(first.Entries)
+	withoutFields[4].Restored = nil
+	without := chain("an audit.restored entry without restored", acme.Account, acme.Organisation, withoutFields, 0, first.Head.SignedAt, priv)
+	onAnotherFields := changed(first.Entries)
+	onAnotherFields[5].Restored = &Restored{Restores: 2, CheckedSeq: 2, RestoredSeq: 5, RestoredHash: first.Entries[4].Hash,
+		SignedSeq: 6, SignedHash: first.Head.Hash}
+	onAnother := chain("restored on an entry of another type", acme.Account, acme.Organisation, onAnotherFields, 2, first.Head.SignedAt, priv)
+	lost := first.Before
+	lost.Hash = first.Entries[4].Hash
+	lost = signHead(lost, priv)
+	return []refusedJSON{
+		{"a head whose count is below the last head's", &first.Head, changed(organisation.Entries), organisation.Head, errRollback},
+		restored("an audit.restored entry whose count does not rise", 0, func(r *Restored) { r.Restores = 0 }, errRestore),
+		restored("a restored_hash that is not the chain's hash at R", 1, func(r *Restored) { r.RestoredHash = first.Entries[1].Hash }, errRestore),
+		restored("checked_seq after restored_seq", 1, func(r *Restored) { r.CheckedSeq = 4 }, errRestore),
+		restored("restored_seq not before signed_seq", 1, func(r *Restored) { r.SignedSeq = 3 }, errRestore),
+		restored("a head whose count is not its last audit.restored entry's", 2, nil, errHead),
+		{"a head of the lost line at signed_seq with another hash than signed_hash", &lost, changed(first.Entries[3:]), first.Head, errRollback},
+		{without.Description, nil, without.Entries, without.Head, errRestore},
+		{onAnother.Description, nil, onAnother.Entries, onAnother.Head, errRestore},
+	}
+}
+
+// kept copies a chain's first n entries, to be chained again.
+func kept(c chainJSON, n int) []Entry {
+	es := make([]Entry, n)
+	copy(es, c.Entries[:n])
+	return es
+}
+
+func restoredEntry(seq uint64, at, requestID string, r Restored) Entry {
+	return Entry{Seq: seq, At: at, Type: "audit.restored", Result: "ok", Caller: "operator:op-17", RequestID: requestID, Restored: &r}
+}
+
+func restores(organisation, account chainJSON, priv *ecdsa.PrivateKey) []restoreJSON {
+	zero := hx(make([]byte, 32))
+	// The organisation's chain, restored from a backup taken at 09:04 that kept entries 1 to 3;
+	// the vault had kept a head at 2 and signed up to 5. One entry was written before the
+	// acceptance, and one after.
+	once := append(kept(organisation, 3),
+		Entry{Seq: 4, At: "2026-12-03T08:00:00.000Z", Type: "subject.create", Result: "ok", Caller: "MOLQ4X7K2W6E3R5T2Y6U", RequestID: "req_06", Subject: "sub_9x2c5v8b1n4m7k0j3h6g", KeyVersion: 1},
+		restoredEntry(5, "2026-12-03T09:30:00.000Z", "rst_01", Restored{Restores: 1, CheckedSeq: 2, RestoredSeq: 3,
+			RestoredHash: organisation.Entries[2].Hash, SignedSeq: 5, SignedHash: organisation.Head.Hash}),
+		Entry{Seq: 6, At: "2026-12-03T09:31:00.000Z", Type: "object.read", Result: "ok", Caller: "MOLQ4X7K2W6E3R5T2Y6U", RequestID: "req_07", Subject: acme.Subject, Bucket: "acme-calls", Object: organisation.Entries[1].Object},
+	)
+	first := chain("the organisation's chain restored to entry 3 (B 2, S 5), one entry written before the acceptance and one after",
+		acme.Account, acme.Organisation, once, 1, "2026-12-03T10:00:00.000Z", priv)
+	// The account's chain, restored from an empty backup, with one entry written since.
+	empty := chain("the account's chain restored from an empty backup (R 0)", acme.Account, "", []Entry{
+		{Seq: 1, At: "2026-12-03T08:10:00.000Z", Type: "access_key.create", Result: "ok", Caller: "MOLZ5C3V7B2N4M6K3J7H", RequestID: "req_a3"},
+		restoredEntry(2, "2026-12-03T09:40:00.000Z", "rst_02", Restored{Restores: 1, CheckedSeq: 0, RestoredSeq: 0,
+			RestoredHash: zero, SignedSeq: 2, SignedHash: account.Head.Hash}),
+	}, 1, "2026-12-03T10:00:00.000Z", priv)
+	// The first restored again, to entry 4: its audit.restored entry is lost, and the count goes
+	// from 0 to 2. B is still 2: the heads of count 1 are all after entry 4.
+	twice := chain("the first restored again to entry 4 (B 2, S 6), losing its audit.restored entry",
+		acme.Account, acme.Organisation, append(kept(first, 4),
+			restoredEntry(5, "2026-12-04T09:30:00.000Z", "rst_03", Restored{Restores: 2, CheckedSeq: 2, RestoredSeq: 4,
+				RestoredHash: first.Entries[3].Hash, SignedSeq: 6, SignedHash: first.Head.Hash}),
+		), 2, "2026-12-04T10:00:00.000Z", priv)
+	return []restoreJSON{
+		{first.Description, first.Entries, first.Head, organisation.Head},
+		{empty.Description, empty.Entries, empty.Head, account.Head},
+		{twice.Description, twice.Entries, twice.Head, first.Head},
+	}
 }
 
 func all() map[string]any {

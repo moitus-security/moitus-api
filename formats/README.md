@@ -104,4 +104,4 @@ key in the vectors is a test key and seals nothing real.
 | `value.json` | sealed values that open (`valid`), and ones that must be refused with the named error (`invalid`) |
 | `file.json` | sealed streams (`valid`), parts sealed apart from their header, one of them twice (`parts`), and ones to refuse (`invalid`) |
 | `index.json` | index keys and indexes, before and after the index secret rotates |
-| `audit.json` | a chain of entries and its signed head, with the public key that checks it |
+| `audit.json` | chains of entries and their signed heads, with the public key that checks them; a key's rotation; chains after restores; exports every checker refuses (`refused`) |

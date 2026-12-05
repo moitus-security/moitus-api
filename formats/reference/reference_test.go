@@ -31,6 +31,22 @@ func TestTheVectorsAreTheFormats(t *testing.T) {
 				checkHead(t, a.PublicKey, a.Chains[i].Head)
 				fresh.Chains[i].Head.Signature = a.Chains[i].Head.Signature
 			}
+			for i := range a.Restored {
+				checkHead(t, a.PublicKey, a.Restored[i].Head)
+				checkHead(t, a.PublicKey, a.Restored[i].Before)
+				fresh.Restored[i].Head.Signature = a.Restored[i].Head.Signature
+				fresh.Restored[i].Before.Signature = a.Restored[i].Before.Signature
+			}
+			for i := range a.Refused {
+				checkHead(t, a.PublicKey, a.Refused[i].Head)
+				fresh.Refused[i].Head.Signature = a.Refused[i].Head.Signature
+				if l := a.Refused[i].Last; l != nil {
+					checkHead(t, a.PublicKey, *l)
+					last := *fresh.Refused[i].Last
+					last.Signature = l.Signature
+					fresh.Refused[i].Last = &last
+				}
+			}
 			checkSignature(t, a.PublicKey, a.Rotation.Bytes, a.Rotation.Signature, "the rotation")
 			fresh.Rotation.Signature = a.Rotation.Signature
 			if a.OtherAccount.Entry.Hash == a.Chains[0].Entries[0].Hash {
@@ -95,6 +111,109 @@ func TestTheValidVectorsOpen(t *testing.T) {
 			if _, err := openPart(partKey(k, salt, p.Number+1), int(c.SegmentSize), p.Number+1, s); err == nil {
 				t.Errorf("%s opens as part %d", p.Description, p.Number+1)
 			}
+		}
+	}
+}
+
+// Each restore vector is what audit.md describes: the chain checks from entry 1, its
+// audit.restored entries' counts rise to the head's, each names the chain's own hash at R, and the
+// head before it is of the line it cut.
+func TestTheRestoreVectorsAreRestores(t *testing.T) {
+	for _, c := range audit().Restored {
+		prev := make([]byte, 32)
+		hashes := map[uint64]string{0: hx(prev)}
+		var count uint64
+		for _, e := range c.Entries {
+			if e.Prev != hx(prev) {
+				t.Errorf("%s: entry %d's prev", c.Description, e.Seq)
+			}
+			prev = entryHash(e, prev)
+			hashes[e.Seq] = hx(prev)
+			if (e.Type == "audit.restored") != (e.Restored != nil) {
+				t.Errorf("%s: entry %d is %s with restored %v", c.Description, e.Seq, e.Type, e.Restored)
+			}
+			if r := e.Restored; r != nil {
+				if r.Restores <= count || r.CheckedSeq > r.RestoredSeq || r.RestoredSeq >= r.SignedSeq ||
+					r.RestoredSeq >= e.Seq || hashes[r.RestoredSeq] != r.RestoredHash {
+					t.Errorf("%s: entry %d's restored fields %+v", c.Description, e.Seq, *r)
+				}
+				if c.Before.Seq == r.SignedSeq && c.Before.Hash != r.SignedHash {
+					t.Errorf("%s: the head before is not the one the restore cut", c.Description)
+				}
+				count = r.Restores
+			}
+		}
+		if c.Head.Hash != hx(prev) || c.Head.Restores != count || c.Before.Restores >= count {
+			t.Errorf("%s: the head %+v", c.Description, c.Head)
+		}
+		withoutRestored := c.Entries[len(c.Entries)-1]
+		if withoutRestored.Restored != nil {
+			withoutRestored.Restored = nil
+			if bytes.Equal(entryBytes(withoutRestored, nil), entryBytes(c.Entries[len(c.Entries)-1], nil)) {
+				t.Errorf("%s: the restored fields are not in the entry's bytes", c.Description)
+			}
+		}
+	}
+}
+
+func testKey(t *testing.T) *ecdsa.PublicKey {
+	t.Helper()
+	pub, _ := hex.DecodeString(audit().PublicKey)
+	key, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), pub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return key
+}
+
+// The reference checker takes every chain from entry 1, and every restored chain from the head
+// before its restore, from where moitus starts the export (audit.md, "Checking an export", 6).
+func TestTheReferenceChecksTheChainsAndTheirRestores(t *testing.T) {
+	key, a := testKey(t), audit()
+	for _, c := range a.Chains {
+		if err := checkExport(key, nil, c.Entries, c.Head); err != nil {
+			t.Errorf("%s: %v", c.Description, err)
+		}
+	}
+	for _, c := range a.Restored {
+		if err := checkExport(key, nil, c.Entries, c.Head); err != nil {
+			t.Errorf("%s, from 1: %v", c.Description, err)
+		}
+	}
+	for _, c := range []struct {
+		what  string
+		last  headJSON
+		from  int
+		chain restoreJSON
+	}{
+		{"a head of the lost entries, from R+1", a.Restored[0].Before, 3, a.Restored[0]},
+		{"the account's head before an empty backup, from 1", a.Restored[1].Before, 0, a.Restored[1]},
+		{"a head of count 1 after the second restore's R, from its R+1", a.Restored[2].Before, 4, a.Restored[2]},
+		{"a head of count 0, whose audit.restored entry was lost, from 1", a.Chains[0].Head, 0, a.Restored[2]},
+	} {
+		if err := checkExport(key, &c.last, c.chain.Entries[c.from:], c.chain.Head); err != nil {
+			t.Errorf("%s: %v", c.what, err)
+		}
+	}
+}
+
+// Every refused vector is refused by the reference checker, for its own reason.
+func TestTheReferenceRefusesEachRefusedCase(t *testing.T) {
+	key := testKey(t)
+	for _, c := range audit().Refused {
+		if err := checkExport(key, c.Last, c.Entries, c.Head); err != c.want {
+			t.Errorf("%s: %v, not %v", c.Description, err, c.want)
+		}
+	}
+}
+
+// An export after a restore that starts anywhere but where audit.md says is refused: the first
+// entry's prev is then confirmed by nothing.
+func TestAnExportAfterARestoreStartsWhereTheContractSays(t *testing.T) {
+	key, c := testKey(t), audit().Restored[0]
+	for _, from := range []int{2, 4} {
+		if err := checkExport(key, &c.Before, c.Entries[from:], c.Head); err != errChain {
+			t.Errorf("from entry %d: %v", from+1, err)
 		}
 	}
 }
