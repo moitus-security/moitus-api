@@ -99,6 +99,7 @@ its `error`.
 | 400 | `invalid_request` | the request is not what the operation takes: `errors` lists each field and what is wrong with it |
 | 401 | `unauthorised` | no access key, or not a valid one |
 | 403 | `forbidden` | the key's scopes, environment, organisation or buckets do not allow it |
+| 403 | `licence_ended` | creating an organisation or a bucket, in a self-hosted installation with no licence in force (formats/signed.md, "The licence"); everything else keeps working |
 | 404 | `not_found` | no such resource, or not one this key may see |
 | 409 | `already_exists` | a bucket's name is taken in the region |
 | 409 | `region_confirmation_required` | an organisation's home region, or a bucket's region, does not fit the countries the organisation serves; `reasons` says why |

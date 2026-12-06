@@ -10,6 +10,7 @@ read exactly these, and pass the test vectors in `vectors/`.
 | [file.md](file.md) | A sealed file: a header and segments, so a file is sealed and opened as it streams |
 | [index.md](index.md) | The blind index: finding a row by an exact value without unsealing it |
 | [audit.md](audit.md) | The audit log's chain and its signed head, so an organisation can check its export |
+| [signed.md](signed.md) | The licence and the release, signed by moitus, checked by an installation with no call to moitus |
 
 ## Rules every format follows
 
@@ -29,7 +30,7 @@ read exactly these, and pass the test vectors in `vectors/`.
   without padding in the API, except hashes, which are lowercase hex as `sha256sum` prints them;
   in the vectors, every byte string is lowercase hex.
 - **Algorithms:** AES-256-GCM, HKDF-SHA256 (RFC 5869), HMAC-SHA256, SHA-256, ECDSA P-256 with
-  SHA-256. Nothing else in version 1.
+  SHA-256; Ed25519 (RFC 8032) for what moitus itself signs (signed.md). Nothing else in version 1.
 
 ## Keys
 
@@ -104,4 +105,5 @@ key in the vectors is a test key and seals nothing real.
 | `value.json` | sealed values that open (`valid`), and ones that must be refused with the named error (`invalid`) |
 | `file.json` | sealed streams (`valid`), parts sealed apart from their header, one of them twice (`parts`), and ones to refuse (`invalid`) |
 | `index.json` | index keys and indexes, before and after the index secret rotates |
-| `audit.json` | chains of entries and their signed heads, with the public key that checks them; a key's rotation; chains after restores; exports every checker refuses (`refused`) |
+| `audit.json` | chains of entries and their signed heads, with the public key that checks them; a key's rotation; chains after restores; exports every checker refuses (`refused`); an installation's chain |
+| `signed.json` | the test keys; licences, each in force or not at given times and regions; releases; envelopes and payloads every reader refuses |

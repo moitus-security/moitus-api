@@ -86,6 +86,9 @@ characters of `A-Z` and `2-7`: 20 in all, as S3 libraries expect.
   key creates it there. With an account's key it works only when the account has one
   organisation; otherwise it is refused (`400 InvalidRequest`) and the bucket is created with
   `POST /v1/buckets`, which names the organisation.
+- **Licence:** a self-hosted installation with no licence in force refuses `CreateBucket`
+  (`403 AccessDenied`, its message starting `licence_ended:`); every other operation keeps working
+  (formats/signed.md, "The licence").
 - **Versioning and object lock** are chosen when the bucket is created
   (`x-amz-bucket-object-lock-enabled: true` turns both on, and neither can be turned off).
 

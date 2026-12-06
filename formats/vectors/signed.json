@@ -1,0 +1,529 @@
+{
+  "keys": [
+    {
+      "id": "test-licence-1",
+      "kind": "licence",
+      "public_key": "5ec56f8023e776f2bb31e0f834b743a488f98b0c84382a25f342220271ffba4e"
+    },
+    {
+      "id": "test-release-1",
+      "kind": "release",
+      "public_key": "b943e53c966d13037a36d5917e9bc4da713e114ce0609890c35d8f686e761169"
+    },
+    {
+      "id": "test-release-0",
+      "kind": "release",
+      "public_key": "2855ff96c5a5eb24376e9800df4bdf1c05ee980122419527006581116d360d82"
+    }
+  ],
+  "licences": [
+    {
+      "description": "a licence for one installation in one region, for a year",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "licence": {
+        "format": "moitus-licence/1",
+        "id": "lic_4h8k2m6q9x3c7v1w5t2b",
+        "licensee": "Example Hospital Group",
+        "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+        "regions": [
+          "us"
+        ],
+        "issued_at": "2026-12-01T00:00:00.000Z",
+        "starts_at": "2026-12-01T00:00:00.000Z",
+        "ends_at": "2027-12-01T00:00:00.000Z"
+      },
+      "at": [
+        {
+          "at": "2026-11-30T23:59:59.999Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": false
+        },
+        {
+          "at": "2026-12-01T00:00:00.000Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": true
+        },
+        {
+          "at": "2027-11-30T23:59:59.999Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": true
+        },
+        {
+          "at": "2027-12-01T00:00:00.000Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": false
+        },
+        {
+          "at": "2027-01-01T00:00:00.000Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "eu",
+          "in_force": false
+        },
+        {
+          "at": "2027-01-01T00:00:00.000Z",
+          "installation": "ins_000000000000000000aa",
+          "region": "us",
+          "in_force": false
+        }
+      ]
+    }
+  ],
+  "releases": [
+    {
+      "description": "a first release: it updates from and rolls back to itself",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMC4wIiwicmVsZWFzZWRfYXQiOiIyMDI2LTEyLTE1VDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjExNmY0NWI0ZTU5YjIxNmVhMDMzOWE1NTI3NDE1M2VkMjU4YWMzYmJjMjkzYzFhZmUyMjMwNDY3NjlhMTFhNjIiLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYTQ5OTlhNjQ3ZGU2ZjE0OGVkOGIyNGI4YTU4OWY1OWRmMTUwODAyZDgxMjdkMmRmNGIzNGRjMzUzOTcwMzY3YyJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6ODM4ODUyMTU0NzZlYmNhM2YyZjUyMzc3M2ZkNTQ3OTg2YzQ3ODgwNjM0NjY5YWNjZDA1NjM5MTJlMDMyMWY5OSIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiNThjMDkxZWE2NWZjN2EzNjEzNWUyYTM3Yzg4Zjc3YzhiMmVhMGQ4ZjZjMDAxZDc3YjBhN2Y0ZmIxMzJjYzNmMyJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OmZhZTM4YTE2Zjk0MGE1ZTE3ZWFlMTBiM2JmNTgzNjFhZmExOGM4NmZmYjA2NWQ0NzdhNDZmYmY1NDE2MTk4MWIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMWFmMzM3ZGUxYzY4OGYxMjY2OWVhMDc4OGVhNDFkYjk5MGYzYWM1NjkxYjU5ODhjZDIwYzkxMGNmZGNjYzJjMyJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6OGQzZWIyNjJjNmI5YmQ1Mjg5MjYyN2VmNjVkNmZkNzA4ZGY1ZGQxMDdkZjA1OTI5NGU0MDVhZTljNDE1MGI4NSIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjY2NTZiOTZiNzNiMjBkODFjODY5MzcxNjc1N2JhM2UyYzhiZmI3NThiNDZkNDIwOTU4ZDczNTUzMTZhMDBkYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjNjYzQ2MmRlZmM0NzFlNGRkZTdlZWQxMzNhZjA1NzUxMTY0Yjc5N2QxYTE3MzdlNzAxN2E0ZTg4M2I4MTNkYjYiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiNWVlZGYwODhlMjRlYjAzNjBiMjg3NDViOTY5ZWUyMDg3YThhYzk2YWUwMWZkMjI1M2FiYTVjY2EzNmNkNzdiOCJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBmaXJzdCByZWxlYXNlLiJ9\",\n  \"signature\": \"N0c5J-RgkJAgeiv2d7-oqHdk9eVRSwQnqzC1KFXynrxc-HgylLcUp_r8hbpxN-dHNsMA7VZ6kjoCYufygV90Bw\"\n}\n",
+      "sha256": "e8b721c6fc799b716a056275b266c7181d8f8c9fe53e4106c7ad410b0b608a82",
+      "release": {
+        "format": "moitus-release/1",
+        "version": "1.0.0",
+        "released_at": "2026-12-15T00:00:00.000Z",
+        "updates_from": "1.0.0",
+        "rolls_back_to": "1.0.0",
+        "images": [
+          {
+            "program": "vault",
+            "image": "ghcr.io/moitus-security/moitus-vault@sha256:116f45b4e59b216ea0339a55274153ed258ac3bbc293c1afe223046769a11a62",
+            "sbom": "sbom/vault.cdx.json",
+            "sbom_sha256": "a4999a647de6f148ed8b24b8a589f59df150802d8127d2df4b34dc353970367c"
+          },
+          {
+            "program": "api",
+            "image": "ghcr.io/moitus-security/moitus-api@sha256:83885215476ebca3f2f523773fd547986c47880634669accd0563912e0321f99",
+            "sbom": "sbom/api.cdx.json",
+            "sbom_sha256": "58c091ea65fc7a36135e2a37c88f77c8b2ea0d8f6c001d77b0a7f4fb132cc3f3"
+          },
+          {
+            "program": "s3",
+            "image": "ghcr.io/moitus-security/moitus-s3@sha256:fae38a16f940a5e17eae10b3bf58361afa18c86ffb065d477a46fbf54161981b",
+            "sbom": "sbom/s3.cdx.json",
+            "sbom_sha256": "1af337de1c688f12669ea0788ea41db990f3ac5691b5988cd20c910cfdccc2c3"
+          },
+          {
+            "program": "moitus",
+            "image": "ghcr.io/moitus-security/moitus-moitus@sha256:8d3eb262c6b9bd52892627ef65d6fd708df5dd107df059294e405ae9c4150b85",
+            "sbom": "sbom/moitus.cdx.json",
+            "sbom_sha256": "26656b96b73b20d81c8693716757ba3e2c8bfb758b46d420958d7355316a00da"
+          },
+          {
+            "program": "front",
+            "image": "ghcr.io/moitus-security/moitus-front@sha256:3cc462defc471e4dde7eed133af05751164b797d1a1737e7017a4e883b813db6",
+            "sbom": "sbom/front.cdx.json",
+            "sbom_sha256": "5eedf088e24eb0360b28745b969ee2087a8ac96ae01fd2253aba5cca36cd77b8"
+          }
+        ],
+        "migrations": [
+          {
+            "database": "global",
+            "name": "0001_global.sql",
+            "sha256": "9ed5e93cfd96227f3e576ed482cf2a82771cb5bdb838699fc408baa83ba18e29"
+          },
+          {
+            "database": "cell",
+            "name": "0001_cell.sql",
+            "sha256": "3ee88e451daa8295314b492d04bf9364681d4426022949d690a161d8e41aac32"
+          },
+          {
+            "database": "audit",
+            "name": "0001_audit.sql",
+            "sha256": "d61661ef52c5f2b93f509893e5cc6b6c5dceefb4bf42bfcc7da0536a8fc48a9e"
+          },
+          {
+            "database": "vault",
+            "name": "0001_vault.sql",
+            "sha256": "0b55fa89471cd78efde39cda6998cbc79b700fac294c9e769fb2e2566b789b5d"
+          },
+          {
+            "database": "registry",
+            "name": "0001_registry.sql",
+            "sha256": "67b02a1b68a01b66cbf278cfbdb284f8eb574aad9d78b5e9ea33caaccf17ab83"
+          }
+        ],
+        "retired_keys": [],
+        "notes": "The first release."
+      }
+    },
+    {
+      "description": "the next, with one migration more, updating from and rolling back to the first",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"DH1tESErkhR9zhUvO7tuLUd8hfmWBhuHw1-1tkh0WmXjTsSlEBH8LjwAUiSppJFmBZxnQ5-D1ixdT2gjD0RTAA\"\n}\n",
+      "sha256": "557e764acaaa92a8bc3d414b84cfc2f6d8446f795e69d924189359c5b001b55a",
+      "release": {
+        "format": "moitus-release/1",
+        "version": "1.1.0",
+        "released_at": "2027-02-01T00:00:00.000Z",
+        "updates_from": "1.0.0",
+        "rolls_back_to": "1.0.0",
+        "images": [
+          {
+            "program": "vault",
+            "image": "ghcr.io/moitus-security/moitus-vault@sha256:0e12041a1fd82954f9664d4cfbb5016ddc857e8816c82b07432a134fdb2961a7",
+            "sbom": "sbom/vault.cdx.json",
+            "sbom_sha256": "2ccf1bb2a75689d8448a512b7a86d90633a457257800cc8a2f09b74b0b199219"
+          },
+          {
+            "program": "api",
+            "image": "ghcr.io/moitus-security/moitus-api@sha256:ba3dd15b2d214a739d80d25e3d9d59d362ec433ea70e8c028c297250ff0a4206",
+            "sbom": "sbom/api.cdx.json",
+            "sbom_sha256": "1444fba2bcece3799944ca2fa9c79836e11ceafc72960a8d762a5d16591dfedb"
+          },
+          {
+            "program": "s3",
+            "image": "ghcr.io/moitus-security/moitus-s3@sha256:242ee44a7ccb78e2e01202906c4d21669f75d2e2da36e29cf1cc552e9e24cd02",
+            "sbom": "sbom/s3.cdx.json",
+            "sbom_sha256": "b063c8505b1dcdb8857bbfdfd3cc3fafe44d57899a7b44dbe05fb93f09ec0f1f"
+          },
+          {
+            "program": "moitus",
+            "image": "ghcr.io/moitus-security/moitus-moitus@sha256:c1a66e5630906996ffcb8df47ff3c3c69b0208b32e20f659b4b65fc4ad04558d",
+            "sbom": "sbom/moitus.cdx.json",
+            "sbom_sha256": "c537389b0817bea92a327ccc092c0e82d1ff03d6e790693f7040c54c037d123a"
+          },
+          {
+            "program": "front",
+            "image": "ghcr.io/moitus-security/moitus-front@sha256:5b0ce880d0c0320494cc1a6f9facdbbb774a9a4fa122448e3d4988cde9abe061",
+            "sbom": "sbom/front.cdx.json",
+            "sbom_sha256": "26bd24d997a341b2848f0bf5623b2fd4c31d7c0bf874f29eba44b17ee374dbc9"
+          }
+        ],
+        "migrations": [
+          {
+            "database": "global",
+            "name": "0001_global.sql",
+            "sha256": "9ed5e93cfd96227f3e576ed482cf2a82771cb5bdb838699fc408baa83ba18e29"
+          },
+          {
+            "database": "cell",
+            "name": "0001_cell.sql",
+            "sha256": "3ee88e451daa8295314b492d04bf9364681d4426022949d690a161d8e41aac32"
+          },
+          {
+            "database": "audit",
+            "name": "0001_audit.sql",
+            "sha256": "d61661ef52c5f2b93f509893e5cc6b6c5dceefb4bf42bfcc7da0536a8fc48a9e"
+          },
+          {
+            "database": "audit",
+            "name": "0002_audit_more.sql",
+            "sha256": "b341a13de25bbbd0244ff110b3247a26c0689ba40f0766d074f1a8c7e374f542"
+          },
+          {
+            "database": "vault",
+            "name": "0001_vault.sql",
+            "sha256": "0b55fa89471cd78efde39cda6998cbc79b700fac294c9e769fb2e2566b789b5d"
+          },
+          {
+            "database": "registry",
+            "name": "0001_registry.sql",
+            "sha256": "67b02a1b68a01b66cbf278cfbdb284f8eb574aad9d78b5e9ea33caaccf17ab83"
+          }
+        ],
+        "retired_keys": [],
+        "notes": "The audit database gains a table."
+      }
+    },
+    {
+      "description": "a third, retiring an older key, rolling back to the second",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMi4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTA0LTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjEuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjY0ZTRjYzY5ODBhNzcwZDI1MjgzNzA0OThkYzRhZDRlYjAzMTU3YjAzN2ZiYjIyZmJhN2YzZGJlOTA2MDM5M2UiLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzMzOThmNjQwZGE2NzFkZTJkZGMxZTZlNmQ3OGZjNmQxYzk0ZWVmOWQ5MWJmZTRjNGE1Y2I2OTQ0NzQwNmY4NCJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YThlOTg0NmQ5MDMzMTVlNmY1MWU1MjY0YzdmMDVhZWUwM2ZlNjMzNWM4ZGU4ZTA3Y2FjZmM4Mzk1MDJiOTAwMCIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjczNjZmMmNlMjM2ZGI5ZjQzMDFlMTA4YWQ4MjE0MjMzNTNkOTZlZWVjMzZjMmY0OWVlYTQ3OWMwNmZiYWY2NSJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjFlMDBjMDE2ZmU3NDViMmE2YmYxMjQ1ZWFkNjBmMmJkOTc3MWQ4N2Y4NTZjNGE0NWI0NmIzZTM2ZGRmMDI5NGYiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiZmUxZGVmMmU3NDExYTZkZmYwOWM5NDUwZGQyZDE3N2Q1OTNmYjU0MzI1OGQ5NzM0MGZlNWEzMmM5OGFhZDM5OCJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjUyNDMzNDE2ZmNiZmU1NGIyN2QzMjZlZjgxN2ZkNDg4ZGZhM2I1YjcxZjI5ODU4YzNiMzM0ZDM3Njg3YSIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiZTA3NGQ4MGMyZTljNzZlZTZmODAyZTUwNGU4OTQyZDdjYTQyYzZjYmRjNjRiNmI4M2RiNDI1MmRlNWViZDM2MCJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OmVhNDkxNTc5Y2M3ZDY2MTQ3ZmZiYmJiMWMwODdmNTAzZGI2NDM0MjQ3ZDgwZTZjZTBmZTVhNWRlMjlhYTU1YTMiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiNDhhYjcxMjIyMmI2MTI1ODEzZmZjZDNiM2U5MzBhNjQyYmU1ZjgwNzVkMTgyNjJlZmM2OTdhYzdiYzcxY2Q3NSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOlsidGVzdC1yZWxlYXNlLTAiXSwibm90ZXMiOiJ0ZXN0LXJlbGVhc2UtMCBpcyByZXRpcmVkLiJ9\",\n  \"signature\": \"CH4afPLVZZ-AhpNi2NNm_VNCuAOlBqmTGmeOC_xlrSCPUwE4T9Q0mCrVqEKfT79wJKjU7GpLyLS3GV5Ko6UpCw\"\n}\n",
+      "sha256": "0bb67e3bda7bda16b9dbf915ae2cff2fdcab2adecce9a19880d3de9112c46141",
+      "release": {
+        "format": "moitus-release/1",
+        "version": "1.2.0",
+        "released_at": "2027-04-01T00:00:00.000Z",
+        "updates_from": "1.0.0",
+        "rolls_back_to": "1.1.0",
+        "images": [
+          {
+            "program": "vault",
+            "image": "ghcr.io/moitus-security/moitus-vault@sha256:64e4cc6980a770d2528370498dc4ad4eb03157b037fbb22fba7f3dbe9060393e",
+            "sbom": "sbom/vault.cdx.json",
+            "sbom_sha256": "c3398f640da671de2ddc1e6e6d78fc6d1c94eef9d91bfe4c4a5cb69447406f84"
+          },
+          {
+            "program": "api",
+            "image": "ghcr.io/moitus-security/moitus-api@sha256:a8e9846d903315e6f51e5264c7f05aee03fe6335c8de8e07cacfc839502b9000",
+            "sbom": "sbom/api.cdx.json",
+            "sbom_sha256": "27366f2ce236db9f4301e108ad821423353d96eeec36c2f49eea479c06fbaf65"
+          },
+          {
+            "program": "s3",
+            "image": "ghcr.io/moitus-security/moitus-s3@sha256:1e00c016fe745b2a6bf1245ead60f2bd9771d87f856c4a45b46b3e36ddf0294f",
+            "sbom": "sbom/s3.cdx.json",
+            "sbom_sha256": "fe1def2e7411a6dff09c9450dd2d177d593fb543258d97340fe5a32c98aad398"
+          },
+          {
+            "program": "moitus",
+            "image": "ghcr.io/moitus-security/moitus-moitus@sha256:c1a652433416fcbfe54b27d326ef817fd488dfa3b5b71f29858c3b334d37687a",
+            "sbom": "sbom/moitus.cdx.json",
+            "sbom_sha256": "e074d80c2e9c76ee6f802e504e8942d7ca42c6cbdc64b6b83db4252de5ebd360"
+          },
+          {
+            "program": "front",
+            "image": "ghcr.io/moitus-security/moitus-front@sha256:ea491579cc7d66147ffbbbb1c087f503db6434247d80e6ce0fe5a5de29aa55a3",
+            "sbom": "sbom/front.cdx.json",
+            "sbom_sha256": "48ab712222b6125813ffcd3b3e930a642be5f8075d18262efc697ac7bc71cd75"
+          }
+        ],
+        "migrations": [
+          {
+            "database": "global",
+            "name": "0001_global.sql",
+            "sha256": "9ed5e93cfd96227f3e576ed482cf2a82771cb5bdb838699fc408baa83ba18e29"
+          },
+          {
+            "database": "cell",
+            "name": "0001_cell.sql",
+            "sha256": "3ee88e451daa8295314b492d04bf9364681d4426022949d690a161d8e41aac32"
+          },
+          {
+            "database": "audit",
+            "name": "0001_audit.sql",
+            "sha256": "d61661ef52c5f2b93f509893e5cc6b6c5dceefb4bf42bfcc7da0536a8fc48a9e"
+          },
+          {
+            "database": "audit",
+            "name": "0002_audit_more.sql",
+            "sha256": "b341a13de25bbbd0244ff110b3247a26c0689ba40f0766d074f1a8c7e374f542"
+          },
+          {
+            "database": "vault",
+            "name": "0001_vault.sql",
+            "sha256": "0b55fa89471cd78efde39cda6998cbc79b700fac294c9e769fb2e2566b789b5d"
+          },
+          {
+            "database": "registry",
+            "name": "0001_registry.sql",
+            "sha256": "67b02a1b68a01b66cbf278cfbdb284f8eb574aad9d78b5e9ea33caaccf17ab83"
+          }
+        ],
+        "retired_keys": [
+          "test-release-0"
+        ],
+        "notes": "test-release-0 is retired."
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "another envelope format",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/2\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "error": "unknown_format"
+    },
+    {
+      "description": "a release where a licence is expected",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMC4wIiwicmVsZWFzZWRfYXQiOiIyMDI2LTEyLTE1VDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjExNmY0NWI0ZTU5YjIxNmVhMDMzOWE1NTI3NDE1M2VkMjU4YWMzYmJjMjkzYzFhZmUyMjMwNDY3NjlhMTFhNjIiLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYTQ5OTlhNjQ3ZGU2ZjE0OGVkOGIyNGI4YTU4OWY1OWRmMTUwODAyZDgxMjdkMmRmNGIzNGRjMzUzOTcwMzY3YyJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6ODM4ODUyMTU0NzZlYmNhM2YyZjUyMzc3M2ZkNTQ3OTg2YzQ3ODgwNjM0NjY5YWNjZDA1NjM5MTJlMDMyMWY5OSIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiNThjMDkxZWE2NWZjN2EzNjEzNWUyYTM3Yzg4Zjc3YzhiMmVhMGQ4ZjZjMDAxZDc3YjBhN2Y0ZmIxMzJjYzNmMyJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OmZhZTM4YTE2Zjk0MGE1ZTE3ZWFlMTBiM2JmNTgzNjFhZmExOGM4NmZmYjA2NWQ0NzdhNDZmYmY1NDE2MTk4MWIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMWFmMzM3ZGUxYzY4OGYxMjY2OWVhMDc4OGVhNDFkYjk5MGYzYWM1NjkxYjU5ODhjZDIwYzkxMGNmZGNjYzJjMyJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6OGQzZWIyNjJjNmI5YmQ1Mjg5MjYyN2VmNjVkNmZkNzA4ZGY1ZGQxMDdkZjA1OTI5NGU0MDVhZTljNDE1MGI4NSIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjY2NTZiOTZiNzNiMjBkODFjODY5MzcxNjc1N2JhM2UyYzhiZmI3NThiNDZkNDIwOTU4ZDczNTUzMTZhMDBkYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjNjYzQ2MmRlZmM0NzFlNGRkZTdlZWQxMzNhZjA1NzUxMTY0Yjc5N2QxYTE3MzdlNzAxN2E0ZTg4M2I4MTNkYjYiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiNWVlZGYwODhlMjRlYjAzNjBiMjg3NDViOTY5ZWUyMDg3YThhYzk2YWUwMWZkMjI1M2FiYTVjY2EzNmNkNzdiOCJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBmaXJzdCByZWxlYXNlLiJ9\",\n  \"signature\": \"N0c5J-RgkJAgeiv2d7-oqHdk9eVRSwQnqzC1KFXynrxc-HgylLcUp_r8hbpxN-dHNsMA7VZ6kjoCYufygV90Bw\"\n}\n",
+      "error": "unknown_format"
+    },
+    {
+      "description": "a field the envelope does not define",
+      "kind": "licence",
+      "file": "{\n  \"comment\": \"x\",\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a field missing",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a key id of other characters",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"Test Licence 1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a payload in padded base64",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ==\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a signature of 63 bytes",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1d\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a key twice in the envelope",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a signature in base64url with its unused bits set",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAh\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a signature with S + L, the same signature but for its encoding",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQEz0hmC7pS9_RAzhY2QJYEEbMhS7XCqEvwcX65Mqx1dEg\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a key it does not know",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-9\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a licence signed with the release key",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"QQA2ikovnO0BMqOLzZgE8yCXtx6rI_XUlPZKp3Mi7ypYIhZB11cM_PTgz4cLLWhTXbhVKpoCpS7eJfaOEfiqCw\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a payload changed after signing",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDk5LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"WgtJQ4UOyHhgN-omluaXThAaOIoDVPZT8jsJXpXyRQFG_iMl1DGrpTqWjeqxK6Lva8hS7XCqEvwcX65Mqx1dAg\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a key twice in the licence",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDk5LTEyLTAxVDAwOjAwOjAwLjAwMFoiLCJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIn0\",\n  \"signature\": \"hSiFPuxacEmFE-sXavfJRoSq4-9W3Cvi1q7ktjDuIJz72HVXcl-8VmEONu0FoXaJVgIkowq1UaJoD99M2UHXAg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "another licence format",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMiIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOXg0Yzh2MXc2dGIzaHpkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIiwibGljZW5zZWUiOiJFeGFtcGxlIEhvc3BpdGFsIEdyb3VwIiwicmVnaW9ucyI6WyJ1cyJdLCJzdGFydHNfYXQiOiIyMDI2LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"u-oIHW2jC1qnHgexvwCIZhUFa20tk65s_w99qx-2C4vmGMGTbWPGR2m_U3fVOwwVM7WWSfVvUB8dKTp8LFz7CA\"\n}\n",
+      "error": "unknown_format"
+    },
+    {
+      "description": "a licence field it does not define",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMSIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOXg0Yzh2MXc2dGIzaHpkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIiwibGljZW5zZWUiOiJFeGFtcGxlIEhvc3BpdGFsIEdyb3VwIiwicmVnaW9ucyI6WyJ1cyJdLCJzZWF0cyI6MTAsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiJ9\",\n  \"signature\": \"YiEtCyLW3dxi2HGG53CsrgungfQWZuurzwHPuQF6IbeTwnMDjm5WMw4fCkugMBTzQJ1OPfDFVDb-ZGBUnB24DA\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a licence without its end",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTAxVDAwOjAwOjAwLjAwMFoiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJyZWdpb25zIjpbInVzIl0sInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiJ9\",\n  \"signature\": \"m2wOZn6Sz0kHckzxK1P1ITdkRMzuf-iOfgko0ttv2aALKQPtDs6kaojh7TxHOaFSVBnBvp4WiAJHpuGoxbQwDQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a licence that ends before it starts",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNi0xMS0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMSIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOXg0Yzh2MXc2dGIzaHpkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIiwibGljZW5zZWUiOiJFeGFtcGxlIEhvc3BpdGFsIEdyb3VwIiwicmVnaW9ucyI6WyJ1cyJdLCJzdGFydHNfYXQiOiIyMDI2LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"AfirtK4W0DwYAI8FnpfbxsI4ZSk6-VK4IKmCX38mMKnYVSWRtKjcZclhkUVn6eQSF97lwIr7c9egf-HXXfpfDg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a time without milliseconds",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMSIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOXg0Yzh2MXc2dGIzaHpkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIiwibGljZW5zZWUiOiJFeGFtcGxlIEhvc3BpdGFsIEdyb3VwIiwicmVnaW9ucyI6WyJ1cyJdLCJzdGFydHNfYXQiOiIyMDI2LTEyLTAxVDAwOjAwOjAwWiJ9\",\n  \"signature\": \"Y-bcSfQCFi0Q-6IbxppoY2HGNoDjVYv70pj7WGK2X0G1TLvaeMWVr0HgNlWWcP9ynNVRB55b9dnRDcKlq-3FCg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a region twice",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMSIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOXg0Yzh2MXc2dGIzaHpkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIiwibGljZW5zZWUiOiJFeGFtcGxlIEhvc3BpdGFsIEdyb3VwIiwicmVnaW9ucyI6WyJ1cyIsInVzIl0sInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiJ9\",\n  \"signature\": \"9ewsB79BxcxR2jrOP6n2XBqHOW9rmqd7G8CFrMspnDp3Y4mt8MedRqwGaGLuuLJnME9zin86VUcuaRAvHpJaCQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "no region",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMSIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOXg0Yzh2MXc2dGIzaHpkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIiwibGljZW5zZWUiOiJFeGFtcGxlIEhvc3BpdGFsIEdyb3VwIiwicmVnaW9ucyI6W10sInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiJ9\",\n  \"signature\": \"liXMKfLTousiHlUF0-dL0j-3YrK6o2kvihO10IcnYMQh8BE5EkFH2IW9dcnGfr-7hSgcRwSZIfyg5L-BiaiFBA\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an installation id of another shape",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMSIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImxpY2Vuc2VlIjoiRXhhbXBsZSBIb3NwaXRhbCBHcm91cCIsInJlZ2lvbnMiOlsidXMiXSwic3RhcnRzX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIn0\",\n  \"signature\": \"GWkv2SWdb2pJC7aalTdiST1DWsUzplCh9tdImzyhYfbkbC8AjgndKz-APVLaksAP1W4skHDGmYWHtKIls0kfAg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a licensee with a line end",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJlbmRzX2F0IjoiMjAyNy0xMi0wMVQwMDowMDowMC4wMDBaIiwiZm9ybWF0IjoibW9pdHVzLWxpY2VuY2UvMSIsImlkIjoibGljXzRoOGsybTZxOXgzYzd2MXc1dDJiIiwiaW5zdGFsbGF0aW9uIjoiaW5zXzdtMmtxOXg0Yzh2MXc2dGIzaHpkIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIiwibGljZW5zZWUiOiJFeGFtcGxlXG5Ib3NwaXRhbCIsInJlZ2lvbnMiOlsidXMiXSwic3RhcnRzX2F0IjoiMjAyNi0xMi0wMVQwMDowMDowMC4wMDBaIn0\",\n  \"signature\": \"ZTdATE1S7DIn6lyuX6ncUhkJLXVium8jdYvXXnIrPgoVaXhvxxS9xmgTCl20cEz5qWA6JWjWXgvCoCr1dplJDQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "another release format",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8yIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"RH3dQ2S-_gXWOU45B0jLw1fKGnITd9kZktCn8Qo0Xy_blknTsSP_idA8oIk4yScEgbP0rVfM7NEll-kRUeo1Cg\"\n}\n",
+      "error": "unknown_format"
+    },
+    {
+      "description": "a version with a leading zero",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMDEuMCIsInJlbGVhc2VkX2F0IjoiMjAyNy0wMi0wMVQwMDowMDowMC4wMDBaIiwidXBkYXRlc19mcm9tIjoiMS4wLjAiLCJyb2xsc19iYWNrX3RvIjoiMS4wLjAiLCJpbWFnZXMiOlt7InByb2dyYW0iOiJ2YXVsdCIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLXZhdWx0QHNoYTI1NjowZTEyMDQxYTFmZDgyOTU0Zjk2NjRkNGNmYmI1MDE2ZGRjODU3ZTg4MTZjODJiMDc0MzJhMTM0ZmRiMjk2MWE3Iiwic2JvbSI6InNib20vdmF1bHQuY2R4Lmpzb24iLCJzYm9tX3NoYTI1NiI6IjJjY2YxYmIyYTc1Njg5ZDg0NDhhNTEyYjdhODZkOTA2MzNhNDU3MjU3ODAwY2M4YTJmMDliNzRiMGIxOTkyMTkifSx7InByb2dyYW0iOiJhcGkiLCJpbWFnZSI6ImdoY3IuaW8vbW9pdHVzLXNlY3VyaXR5L21vaXR1cy1hcGlAc2hhMjU2OmJhM2RkMTViMmQyMTRhNzM5ZDgwZDI1ZTNkOWQ1OWQzNjJlYzQzM2VhNzBlOGMwMjhjMjk3MjUwZmYwYTQyMDYiLCJzYm9tIjoic2JvbS9hcGkuY2R4Lmpzb24iLCJzYm9tX3NoYTI1NiI6IjE0NDRmYmEyYmNlY2UzNzk5OTQ0Y2EyZmE5Yzc5ODM2ZTExY2VhZmM3Mjk2MGE4ZDc2MmE1ZDE2NTkxZGZlZGIifSx7InByb2dyYW0iOiJzMyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLXMzQHNoYTI1NjoyNDJlZTQ0YTdjY2I3OGUyZTAxMjAyOTA2YzRkMjE2NjlmNzVkMmUyZGEzNmUyOWNmMWNjNTUyZTllMjRjZDAyIiwic2JvbSI6InNib20vczMuY2R4Lmpzb24iLCJzYm9tX3NoYTI1NiI6ImIwNjNjODUwNWIxZGNkYjg4NTdiYmZkZmQzY2MzZmFmZTQ0ZDU3ODk5YTdiNDRkYmUwNWZiOTNmMDllYzBmMWYifSx7InByb2dyYW0iOiJtb2l0dXMiLCJpbWFnZSI6ImdoY3IuaW8vbW9pdHVzLXNlY3VyaXR5L21vaXR1cy1tb2l0dXNAc2hhMjU2OmMxYTY2ZTU2MzA5MDY5OTZmZmNiOGRmNDdmZjNjM2M2OWIwMjA4YjMyZTIwZjY1OWI0YjY1ZmM0YWQwNDU1OGQiLCJzYm9tIjoic2JvbS9tb2l0dXMuY2R4Lmpzb24iLCJzYm9tX3NoYTI1NiI6ImM1MzczODliMDgxN2JlYTkyYTMyN2NjYzA5MmMwZTgyZDFmZjAzZDZlNzkwNjkzZjcwNDBjNTRjMDM3ZDEyM2EifSx7InByb2dyYW0iOiJmcm9udCIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWZyb250QHNoYTI1Njo1YjBjZTg4MGQwYzAzMjA0OTRjYzFhNmY5ZmFjZGJiYjc3NGE5YTRmYTEyMjQ0OGUzZDQ5ODhjZGU5YWJlMDYxIiwic2JvbSI6InNib20vZnJvbnQuY2R4Lmpzb24iLCJzYm9tX3NoYTI1NiI6IjI2YmQyNGQ5OTdhMzQxYjI4NDhmMGJmNTYyM2IyZmQ0YzMxZDdjMGJmODc0ZjI5ZWJhNDRiMTdlZTM3NGRiYzkifV0sIm1pZ3JhdGlvbnMiOlt7ImRhdGFiYXNlIjoiZ2xvYmFsIiwibmFtZSI6IjAwMDFfZ2xvYmFsLnNxbCIsInNoYTI1NiI6IjllZDVlOTNjZmQ5NjIyN2YzZTU3NmVkNDgyY2YyYTgyNzcxY2I1YmRiODM4Njk5ZmM0MDhiYWE4M2JhMThlMjkifSx7ImRhdGFiYXNlIjoiY2VsbCIsIm5hbWUiOiIwMDAxX2NlbGwuc3FsIiwic2hhMjU2IjoiM2VlODhlNDUxZGFhODI5NTMxNGI0OTJkMDRiZjkzNjQ2ODFkNDQyNjAyMjk0OWQ2OTBhMTYxZDhlNDFhYWMzMiJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAxX2F1ZGl0LnNxbCIsInNoYTI1NiI6ImQ2MTY2MWVmNTJjNWYyYjkzZjUwOTg5M2U1Y2M2YjZjNWRjZWVmYjRiZjQyYmZjYzdkYTA1MzZhOGZjNDhhOWUifSx7ImRhdGFiYXNlIjoiYXVkaXQiLCJuYW1lIjoiMDAwMl9hdWRpdF9tb3JlLnNxbCIsInNoYTI1NiI6ImIzNDFhMTNkZTI1YmJiZDAyNDRmZjExMGIzMjQ3YTI2YzA2ODliYTQwZjA3NjZkMDc0ZjFhOGM3ZTM3NGY1NDIifSx7ImRhdGFiYXNlIjoidmF1bHQiLCJuYW1lIjoiMDAwMV92YXVsdC5zcWwiLCJzaGEyNTYiOiIwYjU1ZmE4OTQ3MWNkNzhlZmRlMzljZGE2OTk4Y2JjNzliNzAwZmFjMjk0YzllNzY5ZmIyZTI1NjZiNzg5YjVkIn0seyJkYXRhYmFzZSI6InJlZ2lzdHJ5IiwibmFtZSI6IjAwMDFfcmVnaXN0cnkuc3FsIiwic2hhMjU2IjoiNjdiMDJhMWI2OGEwMWI2NmNiZjI3OGNmYmRiMjg0ZjhlYjU3NGFhZDlkNzhiNWU5ZWEzM2NhYWNjZjE3YWI4MyJ9XSwicmV0aXJlZF9rZXlzIjpbXSwibm90ZXMiOiJUaGUgYXVkaXQgZGF0YWJhc2UgZ2FpbnMgYSB0YWJsZS4ifQ\",\n  \"signature\": \"vQdnP8elUYD4tbCyfsPAzd3nMUCRF4OqRNM-heze0yksKu-YtEL6EdERRjdw-0uMoKQ1QXDZrAnO5veoADflDQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "updating from a later version than it rolls back to",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjEuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"B65gGTEtpvYOi8f8qdTbDFvwQ6a95Px8XUsDz1aXeKe1ubbk-bwEcotLrxaP7tyQRawNHp4kY34I8txC3iYWCw\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "rolling back to its own version, not being a first release",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjEuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"CdpupCv0PfUyuwVbC8Jsziy8DJcFqmMqqX5TwgGziqnPuMYX7wTM1TEupMR50GXrHCdvRmlI1hLZR6wgRWy7CA\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an image without its SBOM",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"gS1J2248MM7t80OnbBAylBM_BE3UG3GZHdOmMDHsdiBuoGa2kmL2SvdbtQHfhecuRIkQuLFGLhTs15B33SEfAw\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a program twice",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"T8CnIWd7szAkWZviseuDNbwdCiSkdrnDBCjB0ebjJDiJciMTDDg_s1GhrvnaZwUFspWBEje99eAfIK7ZcIvLDA\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a program missing",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"SsyCh0ILYHfaXP90dR2EVvIkW1w-h6YbIUjiTDK6Vv4p9tbFpHgS-F6jQGmQ5XYWsKEepmhVChjdAy0FuawKDQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an image by tag, not digest",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaToxLjEuMCIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"821KXkwen9LhJKa1ThlAUCVYW815PVH9JZLiCFomUWgYtPoGXN-hScWDyRMx2pwKu-4_2EHnpaJ4Nublzj3xBg\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a migration numbered with a gap",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAzX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"APTByNmobusae1sA5iJkA1U0-U7Oi_TaCyAQiegwbNHJ8g5ujch8tOVoJu8MIN67L7wT9F2s0IrMiNZwJ6fEAQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a database moitus does not have",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJmaWxlcyIsIm5hbWUiOiIwMDAxX2dsb2JhbC5zcWwiLCJzaGEyNTYiOiI5ZWQ1ZTkzY2ZkOTYyMjdmM2U1NzZlZDQ4MmNmMmE4Mjc3MWNiNWJkYjgzODY5OWZjNDA4YmFhODNiYTE4ZTI5In0seyJkYXRhYmFzZSI6ImNlbGwiLCJuYW1lIjoiMDAwMV9jZWxsLnNxbCIsInNoYTI1NiI6IjNlZTg4ZTQ1MWRhYTgyOTUzMTRiNDkyZDA0YmY5MzY0NjgxZDQ0MjYwMjI5NDlkNjkwYTE2MWQ4ZTQxYWFjMzIifSx7ImRhdGFiYXNlIjoiYXVkaXQiLCJuYW1lIjoiMDAwMV9hdWRpdC5zcWwiLCJzaGEyNTYiOiJkNjE2NjFlZjUyYzVmMmI5M2Y1MDk4OTNlNWNjNmI2YzVkY2VlZmI0YmY0MmJmY2M3ZGEwNTM2YThmYzQ4YTllIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDJfYXVkaXRfbW9yZS5zcWwiLCJzaGEyNTYiOiJiMzQxYTEzZGUyNWJiYmQwMjQ0ZmYxMTBiMzI0N2EyNmMwNjg5YmE0MGYwNzY2ZDA3NGYxYThjN2UzNzRmNTQyIn0seyJkYXRhYmFzZSI6InZhdWx0IiwibmFtZSI6IjAwMDFfdmF1bHQuc3FsIiwic2hhMjU2IjoiMGI1NWZhODk0NzFjZDc4ZWZkZTM5Y2RhNjk5OGNiYzc5YjcwMGZhYzI5NGM5ZTc2OWZiMmUyNTY2Yjc4OWI1ZCJ9LHsiZGF0YWJhc2UiOiJyZWdpc3RyeSIsIm5hbWUiOiIwMDAxX3JlZ2lzdHJ5LnNxbCIsInNoYTI1NiI6IjY3YjAyYTFiNjhhMDFiNjZjYmYyNzhjZmJkYjI4NGY4ZWI1NzRhYWQ5ZDc4YjVlOWVhMzNjYWFjY2YxN2FiODMifV0sInJldGlyZWRfa2V5cyI6W10sIm5vdGVzIjoiVGhlIGF1ZGl0IGRhdGFiYXNlIGdhaW5zIGEgdGFibGUuIn0\",\n  \"signature\": \"TdtWXhKMNNknKDftNXxahQXnztV2FscjFqvxLBe_vi77kwxvPZcLdAPUVy-eIqQCcX_O-jLpqbPCZyu2CaNTCQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a key retired twice",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOlsidGVzdC1yZWxlYXNlLTAiLCJ0ZXN0LXJlbGVhc2UtMCJdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"fvi_lYcrzjpcezQEt63ev3F2o-Aso33MX1ET1Je9ZH5qTybLlsVvWUvPMpqSBSSQmUXM9zFgrEFklKCAE-1QCA\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "a release signed by a key the installation retired",
+      "kind": "release",
+      "retired": [
+        "test-release-0"
+      ],
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-0\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMS4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTAyLTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjAuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjBlMTIwNDFhMWZkODI5NTRmOTY2NGQ0Y2ZiYjUwMTZkZGM4NTdlODgxNmM4MmIwNzQzMmExMzRmZGIyOTYxYTciLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMmNjZjFiYjJhNzU2ODlkODQ0OGE1MTJiN2E4NmQ5MDYzM2E0NTcyNTc4MDBjYzhhMmYwOWI3NGIwYjE5OTIxOSJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YmEzZGQxNWIyZDIxNGE3MzlkODBkMjVlM2Q5ZDU5ZDM2MmVjNDMzZWE3MGU4YzAyOGMyOTcyNTBmZjBhNDIwNiIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMTQ0NGZiYTJiY2VjZTM3OTk5NDRjYTJmYTljNzk4MzZlMTFjZWFmYzcyOTYwYThkNzYyYTVkMTY1OTFkZmVkYiJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjI0MmVlNDRhN2NjYjc4ZTJlMDEyMDI5MDZjNGQyMTY2OWY3NWQyZTJkYTM2ZTI5Y2YxY2M1NTJlOWUyNGNkMDIiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYjA2M2M4NTA1YjFkY2RiODg1N2JiZmRmZDNjYzNmYWZlNDRkNTc4OTlhN2I0NGRiZTA1ZmI5M2YwOWVjMGYxZiJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjZlNTYzMDkwNjk5NmZmY2I4ZGY0N2ZmM2MzYzY5YjAyMDhiMzJlMjBmNjU5YjRiNjVmYzRhZDA0NTU4ZCIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzUzNzM4OWIwODE3YmVhOTJhMzI3Y2NjMDkyYzBlODJkMWZmMDNkNmU3OTA2OTNmNzA0MGM1NGMwMzdkMTIzYSJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OjViMGNlODgwZDBjMDMyMDQ5NGNjMWE2ZjlmYWNkYmJiNzc0YTlhNGZhMTIyNDQ4ZTNkNDk4OGNkZTlhYmUwNjEiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjZiZDI0ZDk5N2EzNDFiMjg0OGYwYmY1NjIzYjJmZDRjMzFkN2MwYmY4NzRmMjllYmE0NGIxN2VlMzc0ZGJjOSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOltdLCJub3RlcyI6IlRoZSBhdWRpdCBkYXRhYmFzZSBnYWlucyBhIHRhYmxlLiJ9\",\n  \"signature\": \"8FaXDCcgtGLv6XOaMg9VLJX4GqvyTRIAlQUbeISGkqgnSfLAu6MzaVfnghTKxOJwKcgzD99stBu6lgwlMlsCDA\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "a release signed by a key it retires",
+      "kind": "release",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"release\",\n  \"key_id\": \"test-release-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtcmVsZWFzZS8xIiwidmVyc2lvbiI6IjEuMi4wIiwicmVsZWFzZWRfYXQiOiIyMDI3LTA0LTAxVDAwOjAwOjAwLjAwMFoiLCJ1cGRhdGVzX2Zyb20iOiIxLjAuMCIsInJvbGxzX2JhY2tfdG8iOiIxLjEuMCIsImltYWdlcyI6W3sicHJvZ3JhbSI6InZhdWx0IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtdmF1bHRAc2hhMjU2OjY0ZTRjYzY5ODBhNzcwZDI1MjgzNzA0OThkYzRhZDRlYjAzMTU3YjAzN2ZiYjIyZmJhN2YzZGJlOTA2MDM5M2UiLCJzYm9tIjoic2JvbS92YXVsdC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiYzMzOThmNjQwZGE2NzFkZTJkZGMxZTZlNmQ3OGZjNmQxYzk0ZWVmOWQ5MWJmZTRjNGE1Y2I2OTQ0NzQwNmY4NCJ9LHsicHJvZ3JhbSI6ImFwaSIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLWFwaUBzaGEyNTY6YThlOTg0NmQ5MDMzMTVlNmY1MWU1MjY0YzdmMDVhZWUwM2ZlNjMzNWM4ZGU4ZTA3Y2FjZmM4Mzk1MDJiOTAwMCIsInNib20iOiJzYm9tL2FwaS5jZHguanNvbiIsInNib21fc2hhMjU2IjoiMjczNjZmMmNlMjM2ZGI5ZjQzMDFlMTA4YWQ4MjE0MjMzNTNkOTZlZWVjMzZjMmY0OWVlYTQ3OWMwNmZiYWY2NSJ9LHsicHJvZ3JhbSI6InMzIiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtczNAc2hhMjU2OjFlMDBjMDE2ZmU3NDViMmE2YmYxMjQ1ZWFkNjBmMmJkOTc3MWQ4N2Y4NTZjNGE0NWI0NmIzZTM2ZGRmMDI5NGYiLCJzYm9tIjoic2JvbS9zMy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiZmUxZGVmMmU3NDExYTZkZmYwOWM5NDUwZGQyZDE3N2Q1OTNmYjU0MzI1OGQ5NzM0MGZlNWEzMmM5OGFhZDM5OCJ9LHsicHJvZ3JhbSI6Im1vaXR1cyIsImltYWdlIjoiZ2hjci5pby9tb2l0dXMtc2VjdXJpdHkvbW9pdHVzLW1vaXR1c0BzaGEyNTY6YzFhNjUyNDMzNDE2ZmNiZmU1NGIyN2QzMjZlZjgxN2ZkNDg4ZGZhM2I1YjcxZjI5ODU4YzNiMzM0ZDM3Njg3YSIsInNib20iOiJzYm9tL21vaXR1cy5jZHguanNvbiIsInNib21fc2hhMjU2IjoiZTA3NGQ4MGMyZTljNzZlZTZmODAyZTUwNGU4OTQyZDdjYTQyYzZjYmRjNjRiNmI4M2RiNDI1MmRlNWViZDM2MCJ9LHsicHJvZ3JhbSI6ImZyb250IiwiaW1hZ2UiOiJnaGNyLmlvL21vaXR1cy1zZWN1cml0eS9tb2l0dXMtZnJvbnRAc2hhMjU2OmVhNDkxNTc5Y2M3ZDY2MTQ3ZmZiYmJiMWMwODdmNTAzZGI2NDM0MjQ3ZDgwZTZjZTBmZTVhNWRlMjlhYTU1YTMiLCJzYm9tIjoic2JvbS9mcm9udC5jZHguanNvbiIsInNib21fc2hhMjU2IjoiNDhhYjcxMjIyMmI2MTI1ODEzZmZjZDNiM2U5MzBhNjQyYmU1ZjgwNzVkMTgyNjJlZmM2OTdhYzdiYzcxY2Q3NSJ9XSwibWlncmF0aW9ucyI6W3siZGF0YWJhc2UiOiJnbG9iYWwiLCJuYW1lIjoiMDAwMV9nbG9iYWwuc3FsIiwic2hhMjU2IjoiOWVkNWU5M2NmZDk2MjI3ZjNlNTc2ZWQ0ODJjZjJhODI3NzFjYjViZGI4Mzg2OTlmYzQwOGJhYTgzYmExOGUyOSJ9LHsiZGF0YWJhc2UiOiJjZWxsIiwibmFtZSI6IjAwMDFfY2VsbC5zcWwiLCJzaGEyNTYiOiIzZWU4OGU0NTFkYWE4Mjk1MzE0YjQ5MmQwNGJmOTM2NDY4MWQ0NDI2MDIyOTQ5ZDY5MGExNjFkOGU0MWFhYzMyIn0seyJkYXRhYmFzZSI6ImF1ZGl0IiwibmFtZSI6IjAwMDFfYXVkaXQuc3FsIiwic2hhMjU2IjoiZDYxNjYxZWY1MmM1ZjJiOTNmNTA5ODkzZTVjYzZiNmM1ZGNlZWZiNGJmNDJiZmNjN2RhMDUzNmE4ZmM0OGE5ZSJ9LHsiZGF0YWJhc2UiOiJhdWRpdCIsIm5hbWUiOiIwMDAyX2F1ZGl0X21vcmUuc3FsIiwic2hhMjU2IjoiYjM0MWExM2RlMjViYmJkMDI0NGZmMTEwYjMyNDdhMjZjMDY4OWJhNDBmMDc2NmQwNzRmMWE4YzdlMzc0ZjU0MiJ9LHsiZGF0YWJhc2UiOiJ2YXVsdCIsIm5hbWUiOiIwMDAxX3ZhdWx0LnNxbCIsInNoYTI1NiI6IjBiNTVmYTg5NDcxY2Q3OGVmZGUzOWNkYTY5OThjYmM3OWI3MDBmYWMyOTRjOWU3NjlmYjJlMjU2NmI3ODliNWQifSx7ImRhdGFiYXNlIjoicmVnaXN0cnkiLCJuYW1lIjoiMDAwMV9yZWdpc3RyeS5zcWwiLCJzaGEyNTYiOiI2N2IwMmExYjY4YTAxYjY2Y2JmMjc4Y2ZiZGIyODRmOGViNTc0YWFkOWQ3OGI1ZTllYTMzY2FhY2NmMTdhYjgzIn1dLCJyZXRpcmVkX2tleXMiOlsidGVzdC1yZWxlYXNlLTAiLCJ0ZXN0LXJlbGVhc2UtMSJdLCJub3RlcyI6InRlc3QtcmVsZWFzZS0wIGlzIHJldGlyZWQuIn0\",\n  \"signature\": \"Ac02hTOg_DYBbHomtMLcZ84Hz8Ulf7Gwq_Pi20aCLx8Uewb8yiJmTgtwm2S1KZduwGMdT033_SlsnQXPnarIBA\"\n}\n",
+      "error": "does_not_open"
+    }
+  ]
+}

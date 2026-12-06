@@ -96,7 +96,8 @@ paths:
         and accepts the same request with `region_confirmed: true`, which is recorded. The home
         region is where its subjects are registered, its erasures asked for and recorded; its
         buckets may be in other regions (a key of its own is made in each region it uses). The home
-        region never changes afterwards except by an explicit move.
+        region never changes afterwards except by an explicit move. A self-hosted installation with
+        no licence in force refuses it (`403 licence_ended`).
       requestBody:
         required: true
         content:
@@ -460,6 +461,7 @@ paths:
         from the organisation's home region: the organisation's and its subjects' keys for it are
         made and kept there. moitus checks the region against the countries the organisation
         serves, as for the organisation (`region_confirmation_required`, then `region_confirmed`).
+        A self-hosted installation with no licence in force refuses it (`403 licence_ended`).
       requestBody:
         required: true
         content:
@@ -1109,6 +1111,7 @@ components:
         - invalid_request
         - unauthorised
         - forbidden
+        - licence_ended
         - not_found
         - already_exists
         - region_confirmation_required

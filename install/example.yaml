@@ -1,0 +1,30 @@
+moitus: 1
+installation: ins_7m2kq9x4c8v1w6tb3hzd
+region: us
+licence: /etc/moitus/licence.json
+addresses:
+  api: https://api.moitus.example.com
+  s3: https://s3.moitus.example.com
+front:
+  certificate: /etc/moitus/tls/fullchain.pem
+  certificate_key: /etc/moitus/secrets/tls.key
+key_store:
+  kind: gcpkms
+  key: projects/example/locations/us/keyRings/moitus/cryptoKeys/root
+storage:
+  kind: s3
+  bucket: moitus-example-us
+  region: us-east-1
+databases:
+  global: /etc/moitus/secrets/global_database_url
+  cell: /etc/moitus/secrets/cell_database_url
+  audit: /etc/moitus/secrets/audit_database_url
+  vault: /etc/moitus/secrets/vault_database_url
+  registry: /etc/moitus/secrets/registry_database_url
+copies:
+  api: 2
+  s3: 2
+registry_token: /etc/moitus/secrets/registry_token
+backups: /var/lib/moitus/backups
+settings:
+  VAULT_AUDIT_HEADS_KEEP: 840h

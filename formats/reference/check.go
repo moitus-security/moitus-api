@@ -9,11 +9,12 @@ import (
 
 // The reference checker's refusals.
 var (
-	errSignature = errors.New("the head's signature does not check")
-	errChain     = errors.New("the chain does not check")
-	errRollback  = errors.New("rolled back")
-	errRestore   = errors.New("an audit.restored entry does not check")
-	errHead      = errors.New("the head is not the chain's")
+	errSignature    = errors.New("the head's signature does not check")
+	errChain        = errors.New("the chain does not check")
+	errRollback     = errors.New("rolled back")
+	errRestore      = errors.New("an audit.restored entry does not check")
+	errHead         = errors.New("the head is not the chain's")
+	errInstallation = errors.New("an installation entry does not check")
 )
 
 // checkExport checks an export as formats/audit.md's "Checking an export" says, steps 2 to 6,
@@ -82,6 +83,10 @@ func checkExport(key *ecdsa.PublicKey, last *headJSON, es []Entry, head headJSON
 		}
 		if (e.Type == "audit.restored") != (e.Restored != nil) {
 			return errRestore
+		}
+		installationChain := e.Account == "" && e.Organisation == "" && e.Environment == ""
+		if installationTypes[e.Type] != (e.Installation != nil) || e.Installation != nil && !installationChain {
+			return errInstallation
 		}
 		if r := e.Restored; r != nil {
 			if r.Restores <= count || r.CheckedSeq > r.RestoredSeq || r.RestoredSeq >= r.SignedSeq || r.RestoredSeq >= e.Seq ||

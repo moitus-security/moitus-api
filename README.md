@@ -8,7 +8,8 @@ on each other; both are tested against this repository.
 |---|---|
 | [`openapi/`](openapi/) | moitus's own API (`/v1`), as OpenAPI 3.1: accounts, organisations, subjects, buckets, access keys, data keys, sealed values, erasure, retention, the audit log; its conventions and errors |
 | [`s3/`](s3/) | the operations of the Amazon S3 API that moitus answers, how it answers each, and what it refuses |
-| [`formats/`](formats/) | the binding, sealed values, sealed files, the blind index and the audit chain, byte by byte, with test vectors every implementation must pass |
+| [`formats/`](formats/) | the binding, sealed values, sealed files, the blind index, the audit chain, the licence and the release, byte by byte, with test vectors every implementation must pass |
+| [`install/`](install/) | a self-hosted installation's configuration file: its keys, the JSON Schema, an example and the files every reader accepts and refuses |
 
 ## Versions
 
@@ -35,6 +36,9 @@ for as long as moitus serves that version.
 
 - `go test ./...`: the committed vectors are what `formats/reference` produces from the
   documents (`go run ./formats/reference` writes them; Go 1.27, standard library only).
+- `install/vectors/config.json`, the configuration files every reader accepts and refuses, are
+  written by hand, never edited once published, and agree with `install/config.schema.json`;
+  `go test ./...` checks they are whole, and the core's reader runs them.
 - Every moitus server and library runs the vectors in its own tests, and its S3 layer is tested
   with the official AWS libraries.
 

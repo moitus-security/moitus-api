@@ -8,7 +8,8 @@ package vectors
 
 import "embed"
 
-// Files are binding.json, value.json, file.json, index.json and audit.json (formats/README.md).
+// Files are binding.json, value.json, file.json, index.json, audit.json and signed.json
+// (formats/README.md).
 //
 //go:embed *.json
 var Files embed.FS

@@ -7,7 +7,7 @@ import (
 
 // Every file formats/README.md lists is here, and is JSON.
 func TestEveryVectorFileIsHere(t *testing.T) {
-	for _, name := range []string{"binding.json", "value.json", "file.json", "index.json", "audit.json"} {
+	for _, name := range []string{"binding.json", "value.json", "file.json", "index.json", "audit.json", "signed.json"} {
 		b, err := Files.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)
@@ -17,7 +17,7 @@ func TestEveryVectorFileIsHere(t *testing.T) {
 		}
 	}
 	entries, _ := Files.ReadDir(".")
-	if len(entries) != 5 {
-		t.Errorf("%d files embedded, not 5", len(entries))
+	if len(entries) != 6 {
+		t.Errorf("%d files embedded, not 6", len(entries))
 	}
 }

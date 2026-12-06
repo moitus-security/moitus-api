@@ -9,7 +9,9 @@ between, without trusting moitus's database.
 The account has a chain of its own per region and environment, in the same format with
 `organisation` empty: what its keys do to the account itself (its organisations, its own access
 keys). Every entry and head names its region and account, so one account's export never checks as
-another's. A request refused
+another's. The installation has a chain of its own per region, with `account`, `organisation` and
+`environment` empty: what its operators do to the installation itself (below, "The installation's
+chain"). A request refused
 before it is known whose it is (no valid access key) goes to the installation's security log, not to
 a chain.
 
@@ -36,7 +38,8 @@ Each entry has these fields, in this order; a field that does not apply is empty
 
 An export gives each entry with these fields and two more: `prev`, the previous entry's hash, and
 `hash`, its own, both in hex. An entry of type `audit.restored` has six fields more, in its
-`restored` object, which no other type has (below, "A restored chain").
+`restored` object, which no other type has (below, "A restored chain"); an entry of the
+installation's chain has three more, in its `installation` object, which no other has.
 
 **The sealed object.** Names of objects and fields, the ids callers give the objects they open
 keys for, and a file's hash can all be personal data, so the chain holds and covers them sealed:
@@ -69,6 +72,13 @@ add its own fields after the object:
 ```
 restored entry bytes = entry bytes || lp(uint64 restores) || lp(uint64 checked_seq) || lp(uint64 restored_seq)
                        || lp(restored_hash) || lp(uint64 signed_seq) || lp(signed_hash)
+```
+
+and an installation entry's (below) after the object, likewise:
+
+```
+installation entry bytes = entry bytes || lp(from_version) || lp(to_version) || lp(release_sha256)
+                           || lp(licence_sha256) || lp(config_sha256)
 ```
 
 ## The signed head
@@ -156,6 +166,42 @@ So, plainly:
 Every head after the acceptance carries the new count. A reader of the events that sees the count
 rise reads again from R+1: the numbers after R now name other entries.
 
+## The installation's chain
+
+What an installation's operators do to it is recorded in its own chain per region, beside the
+accounts': `account`, `organisation` and `environment` empty, `type` one of the five below. The
+vault signs its heads as it signs every chain's, so a rewritten record of an update is refused and
+raises the alarm like any other. No account reads it through the API: an operator exports and
+checks it from the installation itself, with `moitus`, against the same published keys.
+
+| `type` | Written |
+|---|---|
+| `installation.install` | once, when `moitus install` set the installation up: `from_version` empty |
+| `installation.update` | when an update ended: `ok`, or `failed` with the step that failed (below) |
+| `installation.rollback` | when the installation went back to an earlier version, by itself after a failed update or by hand: `from_version` the version left, `to_version` the version returned to |
+| `installation.licence` | when the installation took in a licence (a new file): `from_version` and `to_version` the version running |
+| `installation.configure` | when `moitus apply` put a changed configuration file in force (install/README.md): `from_version` and `to_version` the version running |
+
+Each has an `installation` object of its own, and no other entry has one:
+
+| Field | |
+|---|---|
+| `from_version` | the version before, or empty |
+| `to_version` | the version after |
+| `release_sha256` | the SHA-256 of the file of the signed release (signed.md) running once the entry's act is done: the one installed, updated to or returned to |
+| `licence_sha256` | the SHA-256 of the licence's file (signed.md) in force once the act is done: the one taken in, for `installation.licence` |
+| `config_sha256` | the SHA-256 of the configuration file's bytes (install/README.md) in force once the act is done |
+
+Each is 32 bytes, in hex in an export. On a failed `installation.update`, all three are what runs
+after it: the release before, as the rollback that follows says.
+
+Its `caller` is `operator:<id>` as in "A restored chain", or `moitus` for what the installation did
+by itself (a rollback after a failed check); its `request_id` starts `run_`, one per run of the
+command, so a failed update and the rollback it caused share it. A failed `installation.update`'s
+`error` names the step: `signature` (the release did not check), `check` (an install check failed
+again), `backup` (a backup did not verify), `migration`, `rollout` (a copy did not answer its health
+check or its request) or `watch` (errors or latency rose after the last copy).
+
 ## Checking an export
 
 1. **Pin the keys.** Keep the signing keys from a first `GET /v1/audit/keys`, and refuse a key
@@ -173,7 +219,9 @@ rise reads again from R+1: the numbers after R now name other entries.
    `restores` is above the count so far, and becomes it; `checked_seq` ≤ `restored_seq` <
    `signed_seq`, and `restored_seq` < the entry's `seq`; `restored_seq` is not before the entry
    the export starts after, nor before the previous `audit.restored` entry; and `restored_hash` is
-   the chain's hash at `restored_seq`.
+   the chain's hash at `restored_seq`. Only an entry of one of the installation's five types has
+   `installation`, and only in the installation's chain (`account`, `organisation` and
+   `environment` empty), with `release_sha256`, `licence_sha256` and `config_sha256` of 32 bytes.
 4. The last entry's hash and `seq` are the signed head's, its count is the head's `restores`, and
    the signature checks with the pinned key its id names.
 5. **Refuse a rollback.** Keep the last head checked. The export's head is refused when the last
@@ -221,3 +269,9 @@ accepted it) and treats a count the organisation has not acknowledged as needing
   `restored_seq` not before `signed_seq`; a head whose count is not its last `audit.restored`
   entry's; a last head of the lost line at `signed_seq` with another hash than `signed_hash`; an
   `audit.restored` entry without `restored`; and `restored` on an entry of another type.
+- `installation`: an installation's chain in the us region (an install, a licence taken in, a
+  changed configuration applied, a failed update and the rollback it caused, then an update),
+  with its signed head, naming the releases and licence of `signed.json` and the configuration
+  files of `install/vectors/config.json` by their files' SHA-256; and exports every checker
+  refuses (`refused`): `installation` on an entry of another type, and an installation entry in
+  an account's chain.

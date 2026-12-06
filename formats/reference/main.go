@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	installvectors "github.com/moitus-security/moitus-api/install/vectors"
 )
 
 // fixed makes the vectors' "random" inputs from a label, so every run writes the same bytes.
@@ -365,9 +367,16 @@ type auditVectors struct {
 	OtherAccount struct {
 		Entry Entry `json:"entry"`
 	} `json:"other_account"`
-	Rotation rotationJSON  `json:"rotation"`
-	Restored []restoreJSON `json:"restored"`
-	Refused  []refusedJSON `json:"refused"`
+	Rotation     rotationJSON     `json:"rotation"`
+	Restored     []restoreJSON    `json:"restored"`
+	Refused      []refusedJSON    `json:"refused"`
+	Installation installationJSON `json:"installation"`
+}
+
+// An installation's chain, and exports of it every checker refuses.
+type installationJSON struct {
+	Chain   chainJSON     `json:"chain"`
+	Refused []refusedJSON `json:"refused"`
 }
 
 // An export every checker refuses: the last head checked (or none), the export's entries from
@@ -489,7 +498,72 @@ func audit() auditVectors {
 	v.Rotation = rotation(priv)
 	v.Restored = restores(organisation, account, priv)
 	v.Refused = refused(organisation, v.Restored[0], priv)
+	v.Installation = installation(priv)
 	return v
+}
+
+// configSHA256 is the SHA-256 of install/vectors/config.json's i-th valid file, as it gives it.
+func configSHA256(i int) string {
+	raw, err := installvectors.Files.ReadFile("config.json")
+	if err != nil {
+		panic(err)
+	}
+	var v struct {
+		Valid []struct{ File, SHA256 string }
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		panic(err)
+	}
+	if v.Valid[i].SHA256 != fileSHA256(v.Valid[i].File) {
+		panic("config.json's SHA-256 is not its file's")
+	}
+	return v.Valid[i].SHA256
+}
+
+// installationChainOf chains an installation's entries in the us region and signs its head.
+func installationChainOf(desc string, es []Entry, priv *ecdsa.PrivateKey) chainJSON {
+	prev := make([]byte, 32)
+	for i := range es {
+		es[i].Region, es[i].Account, es[i].Organisation, es[i].Environment = acme.Region, "", "", ""
+		es[i].Prev = hx(prev)
+		prev = entryHash(es[i], prev)
+		es[i].Hash = hx(prev)
+	}
+	head := headJSON{Region: acme.Region, Seq: es[len(es)-1].Seq, Hash: hx(prev), SignedAt: "2027-02-02T10:00:00.000Z", KeyID: "test-audit-1"}
+	return chainJSON{desc, es, signHead(head, priv)}
+}
+
+func installation(priv *ecdsa.PrivateKey) installationJSON {
+	sv := signed()
+	first, next := sv.Releases[0].SHA256, sv.Releases[1].SHA256
+	// An earlier licence at install, then the vectors' licence taken in; the example
+	// configuration, then the one with a root key in a file applied.
+	earlier, licence := hx(fixed("an earlier licence file", 32)), fileSHA256(sv.Licences[0].File)
+	example, fileKey := configSHA256(0), configSHA256(1)
+	entry := func(seq uint64, at, typ, result, errCode, caller, run, from, to, release, lic, config string) Entry {
+		return Entry{Seq: seq, At: at, Type: typ, Result: result, Error: errCode, Caller: caller, RequestID: run,
+			Installation: &Installation{FromVersion: from, ToVersion: to, ReleaseSHA256: release, LicenceSHA256: lic, ConfigSHA256: config}}
+	}
+	es := []Entry{
+		entry(1, "2026-12-15T09:00:00.000Z", "installation.install", "ok", "", "operator:op-17", "run_01", "", "1.0.0", first, earlier, example),
+		entry(2, "2026-12-15T09:05:00.000Z", "installation.licence", "ok", "", "operator:op-17", "run_02", "1.0.0", "1.0.0", first, licence, example),
+		entry(3, "2027-01-10T09:00:00.000Z", "installation.configure", "ok", "", "operator:op-17", "run_03", "1.0.0", "1.0.0", first, licence, fileKey),
+		entry(4, "2027-02-02T09:00:00.000Z", "installation.update", "failed", "watch", "operator:op-17", "run_04", "1.0.0", "1.1.0", first, licence, fileKey),
+		entry(5, "2027-02-02T09:20:00.000Z", "installation.rollback", "ok", "", "moitus", "run_04", "1.1.0", "1.0.0", first, licence, fileKey),
+		entry(6, "2027-02-02T09:40:00.000Z", "installation.update", "ok", "", "operator:op-17", "run_05", "1.0.0", "1.1.0", next, licence, fileKey),
+	}
+	c := installationChainOf("an installation's chain: installed, a licence taken in, a configuration applied, an update that failed and rolled back by itself, then an update",
+		es, priv)
+	onAnother := changed(c.Entries)
+	onAnother[1].Type = "access_key.create"
+	other := installationChainOf("installation fields on an entry of another type", onAnother, priv)
+	inAccount := chain("an installation entry in an account's chain", acme.Account, "", []Entry{
+		entry(1, "2026-12-15T09:00:00.000Z", "installation.install", "ok", "", "operator:op-17", "run_01", "", "1.0.0", first, earlier, example),
+	}, 0, "2026-12-15T10:00:00.000Z", priv)
+	return installationJSON{c, []refusedJSON{
+		{other.Description, nil, other.Entries, other.Head, errInstallation},
+		{inAccount.Description, nil, inAccount.Entries, inAccount.Head, errInstallation},
+	}}
 }
 
 // changed copies a chain's entries, its audit.restored fields too, for change apart from it.
@@ -500,6 +574,10 @@ func changed(es []Entry) []Entry {
 		if r := out[i].Restored; r != nil {
 			c := *r
 			out[i].Restored = &c
+		}
+		if in := out[i].Installation; in != nil {
+			c := *in
+			out[i].Installation = &c
 		}
 	}
 	return out
@@ -588,6 +666,7 @@ func all() map[string]any {
 		"index.json":   map[string]any{"cases": indexes()},
 		"file.json":    files(),
 		"audit.json":   audit(),
+		"signed.json":  signed(),
 	}
 }
 

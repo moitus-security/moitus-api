@@ -47,6 +47,12 @@ func TestTheVectorsAreTheFormats(t *testing.T) {
 					fresh.Refused[i].Last = &last
 				}
 			}
+			checkHead(t, a.PublicKey, a.Installation.Chain.Head)
+			fresh.Installation.Chain.Head.Signature = a.Installation.Chain.Head.Signature
+			for i := range a.Installation.Refused {
+				checkHead(t, a.PublicKey, a.Installation.Refused[i].Head)
+				fresh.Installation.Refused[i].Head.Signature = a.Installation.Refused[i].Head.Signature
+			}
 			checkSignature(t, a.PublicKey, a.Rotation.Bytes, a.Rotation.Signature, "the rotation")
 			fresh.Rotation.Signature = a.Rotation.Signature
 			if a.OtherAccount.Entry.Hash == a.Chains[0].Entries[0].Hash {
@@ -204,6 +210,60 @@ func TestTheReferenceRefusesEachRefusedCase(t *testing.T) {
 		if err := checkExport(key, c.Last, c.Entries, c.Head); err != c.want {
 			t.Errorf("%s: %v, not %v", c.Description, err, c.want)
 		}
+	}
+}
+
+// The installation's chain checks; its refused exports are refused because of their installation
+// fields.
+func TestTheReferenceChecksTheInstallationsChain(t *testing.T) {
+	key, in := testKey(t), audit().Installation
+	if err := checkExport(key, nil, in.Chain.Entries, in.Chain.Head); err != nil {
+		t.Errorf("the installation's chain: %v", err)
+	}
+	for _, c := range in.Refused {
+		if err := checkExport(key, c.Last, c.Entries, c.Head); err != c.want {
+			t.Errorf("%s: %v, not %v", c.Description, err, c.want)
+		}
+	}
+}
+
+// Every signed vector reads as signed.md says: each licence opens, is the licence given, and is
+// in force exactly at the times and places it says; each release opens and reads; every invalid
+// file is refused with its own name; and no two invalid cases are the same file.
+func TestTheSignedVectorsReadAsTheContractSays(t *testing.T) {
+	v := signed()
+	for _, c := range v.Licences {
+		l, err := readLicenceFile(v.Keys, nil, []byte(c.File))
+		if err != nil || l.ID != c.Licence.ID || l.EndsAt != c.Licence.EndsAt {
+			t.Fatalf("%s: %+v %v", c.Description, l, err)
+		}
+		for _, at := range c.At {
+			when, _ := timeOf(at.At)
+			if l.inForce(at.Installation, at.Region, when) != at.InForce {
+				t.Errorf("%s at %s in %s for %s: in force %v", c.Description, at.At, at.Region, at.Installation, !at.InForce)
+			}
+		}
+	}
+	for _, c := range v.Releases {
+		if r, err := readReleaseFile(v.Keys, nil, []byte(c.File)); err != nil || r.Version != c.Release.Version || c.SHA256 != fileSHA256(c.File) {
+			t.Errorf("%s: %+v %v", c.Description, r, err)
+		}
+	}
+	seen := map[string]string{}
+	for _, c := range v.Invalid {
+		var err error
+		if c.Kind == "licence" {
+			_, err = readLicenceFile(v.Keys, c.Retired, []byte(c.File))
+		} else {
+			_, err = readReleaseFile(v.Keys, c.Retired, []byte(c.File))
+		}
+		if err == nil || err.Error() != c.Error {
+			t.Errorf("%s: %v, not %s", c.Description, err, c.Error)
+		}
+		if other, ok := seen[c.File]; ok {
+			t.Errorf("%s is the same file as %s", c.Description, other)
+		}
+		seen[c.File] = c.Description
 	}
 }
 

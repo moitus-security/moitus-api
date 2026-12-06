@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moitus-security/moitus-api/install/config.schema.json",
+  "title": "moitus installation configuration, format 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "moitus",
+    "installation",
+    "region",
+    "licence",
+    "addresses",
+    "front",
+    "key_store",
+    "storage",
+    "databases",
+    "registry_token",
+    "backups"
+  ],
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^/[^\\u0000]*$"
+    }
+  },
+  "properties": {
+    "moitus": {
+      "const": 1
+    },
+    "installation": {
+      "type": "string",
+      "pattern": "^ins_[0-9a-z]{20}$"
+    },
+    "region": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,16}$"
+    },
+    "licence": {
+      "$ref": "#/$defs/path"
+    },
+    "addresses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "api",
+        "s3"
+      ],
+      "properties": {
+        "api": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+        },
+        "s3": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+        }
+      }
+    },
+    "front": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "certificate",
+        "certificate_key"
+      ],
+      "properties": {
+        "certificate": {
+          "$ref": "#/$defs/path"
+        },
+        "certificate_key": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "key_store": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "file",
+            "gcpkms"
+          ]
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^projects/[^/]+/locations/[^/]+/keyRings/[^/]+/cryptoKeys/[^/]+$"
+        },
+        "credentials": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "file"
+            }
+          },
+          "required": [
+            "file"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "credentials"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "gcpkms"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "not": {
+            "required": [
+              "file"
+            ]
+          }
+        }
+      ]
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "bucket"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "s3",
+            "gcs"
+          ]
+        },
+        "bucket": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$"
+        },
+        "endpoint": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s]+$"
+        },
+        "region": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,32}$"
+        },
+        "access_key": {
+          "$ref": "#/$defs/path"
+        },
+        "secret_key": {
+          "$ref": "#/$defs/path"
+        },
+        "credentials": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "dependentRequired": {
+        "access_key": [
+          "secret_key"
+        ],
+        "secret_key": [
+          "access_key"
+        ]
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "s3"
+            }
+          },
+          "required": [
+            "region"
+          ],
+          "not": {
+            "required": [
+              "credentials"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "gcs"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "endpoint"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "access_key"
+                ]
+              },
+              {
+                "required": [
+                  "secret_key"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "databases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "global",
+        "cell",
+        "audit",
+        "vault",
+        "registry"
+      ],
+      "properties": {
+        "global": {
+          "$ref": "#/$defs/path"
+        },
+        "cell": {
+          "$ref": "#/$defs/path"
+        },
+        "audit": {
+          "$ref": "#/$defs/path"
+        },
+        "vault": {
+          "$ref": "#/$defs/path"
+        },
+        "registry": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "copies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "api": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "s3": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        }
+      }
+    },
+    "registry_token": {
+      "$ref": "#/$defs/path"
+    },
+    "backups": {
+      "$ref": "#/$defs/path"
+    },
+    "settings": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 256
+      },
+      "maxProperties": 64
+    }
+  }
+}

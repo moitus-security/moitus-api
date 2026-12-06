@@ -317,8 +317,10 @@ type Entry struct {
 	Object       string `json:"object"` // the sealed object (auditObject), in its text form, or ""
 	// Only an audit.restored entry's: what the restore it records kept and lost.
 	Restored *Restored `json:"restored,omitempty"`
-	Prev     string    `json:"prev"` // the previous entry's hash, hex
-	Hash     string    `json:"hash"` // this entry's hash, hex
+	// Only an installation chain's entry of an installation.* type: the versions and the release.
+	Installation *Installation `json:"installation,omitempty"`
+	Prev         string        `json:"prev"` // the previous entry's hash, hex
+	Hash         string        `json:"hash"` // this entry's hash, hex
 }
 
 // Restored is an audit.restored entry's own fields (formats/audit.md, "A restored chain").
@@ -330,6 +332,20 @@ type Restored struct {
 	SignedSeq    uint64 `json:"signed_seq"`
 	SignedHash   string `json:"signed_hash"` // hex, 32 bytes
 }
+
+// Installation is an installation entry's own fields (formats/audit.md, "The installation's
+// chain").
+type Installation struct {
+	FromVersion   string `json:"from_version"`
+	ToVersion     string `json:"to_version"`
+	ReleaseSHA256 string `json:"release_sha256"` // hex, 32 bytes
+	LicenceSHA256 string `json:"licence_sha256"` // hex, 32 bytes
+	ConfigSHA256  string `json:"config_sha256"`  // hex, 32 bytes
+}
+
+// installationTypes are the types of the installation's chain's own entries.
+var installationTypes = map[string]bool{"installation.install": true, "installation.update": true,
+	"installation.rollback": true, "installation.licence": true, "installation.configure": true}
 
 func entryBytes(e Entry, prev []byte) []byte {
 	version := []byte{}
@@ -344,6 +360,11 @@ func entryBytes(e Entry, prev []byte) []byte {
 	if r := e.Restored; r != nil {
 		for _, f := range [][]byte{u64(r.Restores), u64(r.CheckedSeq), u64(r.RestoredSeq), unhex32(r.RestoredHash),
 			u64(r.SignedSeq), unhex32(r.SignedHash)} {
+			b = append(b, lp(f)...)
+		}
+	}
+	if in := e.Installation; in != nil {
+		for _, f := range [][]byte{[]byte(in.FromVersion), []byte(in.ToVersion), unhex32(in.ReleaseSHA256), unhex32(in.LicenceSHA256), unhex32(in.ConfigSHA256)} {
 			b = append(b, lp(f)...)
 		}
 	}

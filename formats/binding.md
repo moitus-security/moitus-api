@@ -35,6 +35,7 @@ Every context lists its fields in this order, all of them, always:
 | `object` | region, environment, account, organisation, bucket, object key, version id | moitus's storage, sealing what it keeps about one object version (its ETag, checksums and SHA-256) |
 | `hold-key` | region, environment, account, organisation, bucket, object key, version id | the vault, sealing under the region's root key the key that holds one object version after its subject or organisation is erased |
 | `audit-entry`, `audit-head`, `audit-key-rotation` | as audit.md lists them | the audit chain and its signing keys (audit.md) |
+| `signed-document` | kind, key id, payload | a licence or a release, signed by moitus (signed.md) |
 
 When the vault wraps one key under another, its additional data is the wrapped key's own header
 (which carries the version of the key that wraps it) followed by the binding of the key being
