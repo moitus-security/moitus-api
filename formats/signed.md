@@ -163,7 +163,8 @@ whose file's SHA-256 the installation's chain already records (`installation.ins
 
 `vectors/signed.json`: the test keys (`keys`: id, kind, public key); licences that check
 (`licences`), each with the times and regions at which it is in force or not (`at`); releases
-that check (`releases`), one of them retiring a key; and envelopes and payloads every reader
-refuses, each with its name (`invalid`): among them a key twice, base64url with unused bits set,
-a signature with S + L, and a file signed by a retired key. Every key in the vectors is a test key and signs nothing real; Ed25519 is
+that check (`releases`), one of them retiring a key and one with its notes at their longest
+(64 KiB), so its payload is over 65,535 bytes; and envelopes and payloads every reader refuses,
+each with its name (`invalid`): among them a key twice, base64url with unused bits set, a
+signature with S + L, notes over 64 KiB, and a file signed by a retired key. Every key in the vectors is a test key and signs nothing real; Ed25519 is
 deterministic, so the vectors' signatures are the same on every run.

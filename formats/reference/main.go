@@ -2,9 +2,9 @@
 package main
 
 import (
+	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -427,7 +427,7 @@ func rotation(retiring *ecdsa.PrivateKey) rotationJSON {
 	b := rotationBytes(r.Key.RotatedFrom, r.Key.ID, pub, r.Key.Since)
 	r.Bytes = hx(b)
 	digest := sha256.Sum256(b)
-	sig, err := ecdsa.SignASN1(rand.Reader, retiring, digest[:])
+	sig, err := retiring.Sign(nil, digest[:], crypto.SHA256) // RFC 6979: the same bytes on every run
 	if err != nil {
 		panic(err)
 	}
@@ -457,7 +457,7 @@ func signHead(head headJSON, priv *ecdsa.PrivateKey) headJSON {
 	b := headBytes(head.Region, head.Account, head.Organisation, head.Environment, head.Seq, unhex32(head.Hash), head.Restores, head.SignedAt, head.KeyID)
 	head.Bytes = hx(b)
 	digest := sha256.Sum256(b)
-	sig, err := ecdsa.SignASN1(rand.Reader, priv, digest[:])
+	sig, err := priv.Sign(nil, digest[:], crypto.SHA256) // RFC 6979: the same bytes on every run
 	if err != nil {
 		panic(err)
 	}

@@ -26,5 +26,6 @@ copies:
   s3: 2
 registry_token: /etc/moitus/secrets/registry_token
 backups: /var/lib/moitus/backups
+state: /var/lib/moitus/state
 settings:
   VAULT_AUDIT_HEADS_KEEP: 840h

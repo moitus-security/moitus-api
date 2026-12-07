@@ -513,6 +513,10 @@ var (
 	retiringRelease = release{Format: "moitus-release/1", Version: "1.2.0", ReleasedAt: "2027-04-01T00:00:00.000Z", UpdatesFrom: "1.0.0",
 		RollsBackTo: "1.1.0", Images: images("1.2.0"), Migrations: migrations(2), RetiredKeys: []string{"test-release-0"},
 		Notes: "test-release-0 is retired."}
+	// longNotes are release notes at their longest, 64 KiB, so the payload is over 65,535 bytes.
+	longNotes      = strings.Repeat("The longest release notes moitus signs.\n", 1639)[:64<<10]
+	longestRelease = release{Format: "moitus-release/1", Version: "1.1.0", ReleasedAt: "2027-02-01T00:00:00.000Z", UpdatesFrom: "1.0.0",
+		RollsBackTo: "1.0.0", Images: images("1.1.0"), Migrations: migrations(2), RetiredKeys: []string{}, Notes: longNotes}
 )
 
 func signed() signedVectors {
@@ -531,7 +535,8 @@ func signed() signedVectors {
 		rel  release
 	}{{"a first release: it updates from and rolls back to itself", firstRelease},
 		{"the next, with one migration more, updating from and rolling back to the first", nextRelease},
-		{"a third, retiring an older key, rolling back to the second", retiringRelease}} {
+		{"a third, retiring an older key, rolling back to the second", retiringRelease},
+		{"the second with its notes at their longest, 64 KiB: its payload is over 65,535 bytes", longestRelease}} {
 		f := seal(releaseKey, "release", payload(r.rel))
 		v.Releases = append(v.Releases, releaseCase{r.desc, f, fileSHA256(f), r.rel})
 	}
@@ -620,6 +625,7 @@ func invalid(licenceFile, releaseFile string) []invalidCase {
 	}, errMalformed)
 	releaseWith("a database moitus does not have", func(r *release) { r.Migrations[0].Database = "files" }, errMalformed)
 	releaseWith("a key retired twice", func(r *release) { r.RetiredKeys = []string{"test-release-0", "test-release-0"} }, errMalformed)
+	releaseWith("notes over 64 KiB", func(r *release) { r.Notes = longNotes + "." }, errMalformed)
 	out = append(out, invalidCase{"a release signed by a key the installation retired", "release", []string{"test-release-0"},
 		seal(oldReleaseKey, "release", payload(nextRelease)), errDoesNotOpen.Error()})
 	selfRetiring := retiringRelease

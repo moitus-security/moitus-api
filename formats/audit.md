@@ -252,7 +252,8 @@ accepted it) and treats a count the organisation has not acknowledged as needing
   with its hashes, its signed head, the head's bytes and signature;
 - `other_account`: the organisation chain's first entry as another account's, with its other hash;
 - `public_key`: the uncompressed point, in hex, that checks both heads. The signing key is a test
-  key (`test-audit-1`); it signs nothing else.
+  key (`test-audit-1`); it signs nothing else. Its signatures are ECDSA's deterministic form
+  (RFC 6979), so the vectors are the same bytes on every run.
 - `rotation`: `test-audit-1` rotated to `test-audit-2`: the next key as `GET /v1/audit/keys`
   publishes it (its public key in hex here), the rotation's bytes and its signature, which checks
   with `public_key`.

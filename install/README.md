@@ -45,6 +45,7 @@ copies:
   s3: 2
 registry_token: /etc/moitus/secrets/registry_token
 backups: /var/lib/moitus/backups
+state: /var/lib/moitus/state
 settings:
   VAULT_AUDIT_HEADS_KEEP: 840h
 ```
@@ -71,13 +72,15 @@ settings:
 | `copies.api`, `copies.s3` | how many copies of each, 1 to 64 (2 when absent); the vault runs one |
 | `registry_token` | the file holding the read-only token for moitus's image registry that comes with the licence |
 | `backups` | the folder an update backs up the databases to before it changes anything |
+| `state` | the folder `moitus` keeps what it writes in: the Compose file and each program's settings derived from this file, the secrets it makes itself (the API's authentication key and the vault's door tokens, in `state/secrets`, each `0400`, never in this file), and every release it ran. A folder apart from `backups`, neither inside the other |
 | `settings` | optional: a program's setting by its name, to a value other than its default, as text; only the settings each program's documentation lists as tunable, never one that holds a secret or that this file sets |
 
 Every path is absolute. The files that hold secrets are `front.certificate_key`, `key_store.file`,
 `key_store.credentials`, `storage.access_key`, `storage.secret_key`, `storage.credentials`, every
 `databases.*` and `registry_token`: each must belong to the user that runs `moitus`, with mode
 `0400` or `0440`. The `backups` folder holds copies of every database, the vault's included: it
-must belong to that user with mode `0700`. `moitus check` refuses any other.
+must belong to that user with mode `0700`, and so must `state`, which holds the secrets `moitus`
+makes. `moitus check` refuses any other.
 
 `settings` holds at most 64 settings, each value at most 256 characters.
 
@@ -91,14 +94,17 @@ when; `vectors/config.json` gives each valid file's SHA-256.
 
 ## What reads it
 
-- **`moitus check`**: the file, then every piece it names: the licence checks and is in force; the
-  key store answers (a wrap and an unwrap of a test value); the bucket takes a write, a read and a
+- **`moitus check`**: the file, then every piece it names: the licence checks, signed by none of
+  the keys the installation's releases retired (formats/signed.md, "Retiring a key"; none before
+  `moitus install`), and is in force; the key store answers (a wrap and an unwrap of a test value); the bucket takes a write, a read and a
   delete; each database is reached, and is empty or moitus's own (its migrations all among the
   release's, none with another SHA-256); the certificate covers both addresses. It names each
   piece that fails and keeps nothing: the test object it writes it deletes, and it changes no
   setting, key or database.
-- **`moitus install`**: the check, then the installation set up from zero (`installation.install`
-  in the installation's chain, formats/audit.md).
+- **`moitus install`**: the check, then the installation set up from zero: the secrets it makes
+  written to `state/secrets`, the databases migrated, the release it installs kept with the keys
+  it retires, the programs started (`installation.install` in the installation's chain,
+  formats/audit.md).
 - **`moitus update`**: the check again before and after (`installation.update`).
 - **`moitus apply`**: the check, then a changed file put in force (`installation.configure`).
 

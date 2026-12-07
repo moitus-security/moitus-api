@@ -12,55 +12,42 @@ import (
 	"testing"
 )
 
-// The committed vectors are what the documents' formats produce. The head's signature is random,
-// so it is checked, not compared.
+// The committed vectors are what the documents' formats produce, byte for byte: Ed25519 and the
+// audit heads' ECDSA (RFC 6979) sign deterministically. The heads' signatures check too.
 func TestTheVectorsAreTheFormats(t *testing.T) {
 	for name, v := range all() {
 		got, err := os.ReadFile(filepath.Join("..", "vectors", name))
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := encode(v)
 		if name == "audit.json" {
 			var a auditVectors
 			if err := json.Unmarshal(got, &a); err != nil {
 				t.Fatal(err)
 			}
-			fresh := v.(auditVectors)
-			for i := range a.Chains {
-				checkHead(t, a.PublicKey, a.Chains[i].Head)
-				fresh.Chains[i].Head.Signature = a.Chains[i].Head.Signature
+			for _, c := range a.Chains {
+				checkHead(t, a.PublicKey, c.Head)
 			}
-			for i := range a.Restored {
-				checkHead(t, a.PublicKey, a.Restored[i].Head)
-				checkHead(t, a.PublicKey, a.Restored[i].Before)
-				fresh.Restored[i].Head.Signature = a.Restored[i].Head.Signature
-				fresh.Restored[i].Before.Signature = a.Restored[i].Before.Signature
+			for _, r := range a.Restored {
+				checkHead(t, a.PublicKey, r.Head)
+				checkHead(t, a.PublicKey, r.Before)
 			}
-			for i := range a.Refused {
-				checkHead(t, a.PublicKey, a.Refused[i].Head)
-				fresh.Refused[i].Head.Signature = a.Refused[i].Head.Signature
-				if l := a.Refused[i].Last; l != nil {
-					checkHead(t, a.PublicKey, *l)
-					last := *fresh.Refused[i].Last
-					last.Signature = l.Signature
-					fresh.Refused[i].Last = &last
+			for _, r := range a.Refused {
+				checkHead(t, a.PublicKey, r.Head)
+				if r.Last != nil {
+					checkHead(t, a.PublicKey, *r.Last)
 				}
 			}
 			checkHead(t, a.PublicKey, a.Installation.Chain.Head)
-			fresh.Installation.Chain.Head.Signature = a.Installation.Chain.Head.Signature
-			for i := range a.Installation.Refused {
-				checkHead(t, a.PublicKey, a.Installation.Refused[i].Head)
-				fresh.Installation.Refused[i].Head.Signature = a.Installation.Refused[i].Head.Signature
+			for _, r := range a.Installation.Refused {
+				checkHead(t, a.PublicKey, r.Head)
 			}
 			checkSignature(t, a.PublicKey, a.Rotation.Bytes, a.Rotation.Signature, "the rotation")
-			fresh.Rotation.Signature = a.Rotation.Signature
 			if a.OtherAccount.Entry.Hash == a.Chains[0].Entries[0].Hash {
 				t.Error("the same entry in another account hashes the same")
 			}
-			want = encode(fresh)
 		}
-		if !bytes.Equal(got, want) {
+		if !bytes.Equal(got, encode(v)) {
 			t.Errorf("formats/vectors/%s differs from what the formats produce: run go run ./formats/reference", name)
 		}
 	}

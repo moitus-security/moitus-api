@@ -15,7 +15,8 @@
     "storage",
     "databases",
     "registry_token",
-    "backups"
+    "backups",
+    "state"
   ],
   "$defs": {
     "path": {
@@ -279,6 +280,9 @@
       "$ref": "#/$defs/path"
     },
     "backups": {
+      "$ref": "#/$defs/path"
+    },
+    "state": {
       "$ref": "#/$defs/path"
     },
     "settings": {
