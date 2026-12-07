@@ -63,7 +63,7 @@ settings:
 | `key_store.credentials` | with `gcpkms`, optional: a service account's key file; the machine's own identity without it |
 | `storage.kind` | where the files are: `s3` (Amazon S3 or any S3-compatible storage: R2, MinIO) or `gcs` |
 | `storage.bucket` | the bucket, which moitus alone uses |
-| `storage.endpoint` | with `s3`, optional: the storage's address (`https://`, or `http://` for a host on the installation's own network); Amazon S3 without it |
+| `storage.endpoint` | with `s3`, optional: the storage's address: `https://`, or `http://` only for a host on the installation's own network: a loopback or private address (`127.0.0.0/8`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), or a name of one label (no dot), which `moitus check` resolves to such addresses only; Amazon S3 without it |
 | `storage.region` | with `s3`: the storage's region (`auto` for R2) |
 | `storage.access_key`, `storage.secret_key` | with `s3`, optional, together: the files holding the access key's id and secret; the machine's own role without them |
 | `storage.credentials` | with `gcs`, optional: a service account's key file; the machine's own identity without it |
