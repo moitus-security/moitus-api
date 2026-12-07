@@ -17,9 +17,11 @@ import (
 	"unicode"
 )
 
-// signedBytes are the bytes a signed document's signature covers (formats/signed.md).
+// signedBytes are the bytes a signed document's signature covers (formats/signed.md): its kind,
+// its key and its payload's SHA-256.
 func signedBytes(kind, keyID string, payload []byte) []byte {
-	return binding("signed-document", []byte(kind), []byte(keyID), payload)
+	digest := sha256.Sum256(payload)
+	return binding("signed-document", []byte(kind), []byte(keyID), digest[:])
 }
 
 // signedKey is a key moitus signs one kind of document with.

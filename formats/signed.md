@@ -24,14 +24,15 @@ A signed document is one JSON object, in a file of its own:
 | `format` | `moitus-signed/1` |
 | `kind` | `licence` or `release` |
 | `key_id` | the key that signed it: 1 to 64 characters of `a-z`, `0-9`, `.`, `_`, `-` |
-| `payload` | the document's bytes, exactly as signed: UTF-8 JSON, at most 65,535 bytes (a field of binding.md) |
+| `payload` | the document's bytes, exactly as signed: UTF-8 JSON, at most 1 MiB |
 | `signature` | Ed25519 (RFC 8032) by that key over the bytes below |
 
 ```
-signed bytes = binding("signed-document", kind, key_id, payload)
+signed bytes = binding("signed-document", kind, key_id, SHA-256(payload))
 ```
 
-with `binding` as binding.md defines it, `payload` the decoded bytes. The kind is signed, so a
+with `binding` as binding.md defines it, and SHA-256(payload) the 32 bytes of the decoded
+payload's digest, so a payload of any size the envelope allows is one field. The kind is signed, so a
 licence's signature never checks as a release's; each key signs one kind only.
 
 **Reading strictly.** Every implementation reads the same bytes the same way:
@@ -50,7 +51,7 @@ README.md:
 - `unknown_format`: not this envelope (another `format`, another `kind` than the one it expects, a
   field missing or of another type);
 - `malformed`: a field out of range (a `key_id` of other characters, base64url that is not strict,
-  a signature of another length than 64 bytes, a payload over 65,535 bytes), any field the envelope does
+  a signature of another length than 64 bytes, a payload over 1 MiB), any field the envelope does
   not define, a key twice;
 - `does_not_open`: a key it does not know for that kind, a key the installation retired (below),
   or a signature that does not check.
@@ -144,7 +145,7 @@ The images themselves are in moitus's registry, named by digest.
 | `images` | one per program, each program once: `vault`, `api`, `s3`, `moitus`, `front`; the image by its digest, and its SBOM's path in the release directory and SHA-256 (lowercase hex) |
 | `migrations` | every migration of every database this release carries, released before or now, in the order they run within each database: the database (`global`, `cell`, `audit`, `vault`, `registry`), the file's name (`NNNN_name.sql`, numbered from 0001 without a gap in each database) and its bytes' SHA-256 |
 | `retired_keys` | the ids of every key moitus has retired, in the order retired (above); empty until the first |
-| `notes` | at most 32 KiB of Markdown, shown to the operator as text, never rendered as HTML |
+| `notes` | at most 64 KiB of Markdown, shown to the operator as text, never rendered as HTML |
 
 `updates_from` ≤ `rolls_back_to` < `version`, except for a first release, whose three versions are
 equal.
