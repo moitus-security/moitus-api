@@ -21,7 +21,7 @@
   "$defs": {
     "path": {
       "type": "string",
-      "pattern": "^/[^\\u0000]*$"
+      "pattern": "^/[^\\u0000:]*$"
     }
   },
   "properties": {

@@ -75,10 +75,11 @@ settings:
 | `state` | the folder `moitus` keeps what it writes in: the Compose file and each program's settings derived from this file, the secrets it makes itself (the API's authentication key and the vault's door tokens, in `state/secrets`, each `0400`, never in this file), and every release it ran. A folder apart from `backups`, neither inside the other |
 | `settings` | optional: a program's setting by its name, to a value other than its default, as text; only the settings each program's documentation lists as tunable, never one that holds a secret or that this file sets |
 
-Every path is absolute. The files that hold secrets are `front.certificate_key`, `key_store.file`,
-`key_store.credentials`, `storage.access_key`, `storage.secret_key`, `storage.credentials`, every
-`databases.*` and `registry_token`: each must belong to the user that runs `moitus`, with mode
-`0400` or `0440`. The `backups` folder holds copies of every database, the vault's included: it
+Every path is absolute, and holds no `:` (each file is mounted into its program at its own path,
+and a `:` would split the mount). The files that hold secrets are `front.certificate_key`,
+`key_store.file`, `key_store.credentials`, `storage.access_key`, `storage.secret_key`,
+`storage.credentials`, every `databases.*` and `registry_token`: each must belong to the user that
+runs `moitus`, with mode `0400` or `0440`. The `backups` folder holds copies of every database, the vault's included: it
 must belong to that user with mode `0700`, and so must `state`, which holds the secrets `moitus`
 makes. `moitus check` refuses any other.
 
