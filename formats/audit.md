@@ -29,7 +29,7 @@ Each entry has these fields, in this order; a field that does not apply is empty
 | `error` | the error's code when it was refused or failed |
 | `caller` | the access key's id, or the person's id in Control |
 | `acting_as` | the account's id when the account acted as the organisation |
-| `request_id` | the request's id, as its response gave it |
+| `request_id` | the request's id, as its response gave it: the caller's own when it named one (openapi/README.md, "Requests and responses") |
 | `subject` | the subject's id |
 | `key_version` | the version of the key used, or 0 |
 | `purpose` | the purpose the caller declared for a key's loan (`support`), as it gave it |

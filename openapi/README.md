@@ -67,7 +67,13 @@ backups.
   (`400 invalid_request`): nothing is silently ignored. A client ignores response fields it does
   not know, which version 1 may add.
 - Bytes are base64url without padding. Times are RFC 3339 in UTC.
-- Every response carries `Moitus-Request-Id`, the id the audit log records the request under.
+- Every response carries `Moitus-Request-Id`, the id the audit log records the request under. A
+  request may name its own in the header `Moitus-Request-Id`: 8 to 64 characters of `A`–`Z`,
+  `a`–`z`, `0`–`9`, `.`, `_` and `-`. moitus then answers with it and records it as the
+  `request_id` of every audit entry the request writes. Any other value is ignored, and moitus
+  makes one. The id is written plain in the audit log: it is the caller's own reference (its own
+  request id), opaque, never a name, an email or another personal value. Like every `moitus-*`
+  header present, it is signed.
 - **moitus's own logs** never record a query string, an `Authorization` header, a secret, an object
   key or a value: they record the request id, and the audit log says the rest.
 - **Lists** take `limit` (1 to 1,000, 100 by default) and `cursor`, and answer `items` and

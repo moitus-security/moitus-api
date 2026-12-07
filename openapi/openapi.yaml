@@ -219,6 +219,7 @@ paths:
   /v1/subjects:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
     get:
       tags: [subjects]
       operationId: listSubjects
@@ -289,6 +290,7 @@ paths:
   /v1/subjects/{subject}:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
       - name: subject
         in: path
         required: true
@@ -432,6 +434,7 @@ paths:
   /v1/buckets:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
     get:
       tags: [buckets]
       operationId: listBuckets
@@ -478,6 +481,7 @@ paths:
   /v1/buckets/{bucket}:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
       - $ref: "#/components/parameters/Bucket"
     get:
       tags: [buckets]
@@ -521,6 +525,7 @@ paths:
   /v1/buckets/{bucket}/object:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
       - $ref: "#/components/parameters/Bucket"
       - $ref: "#/components/parameters/ObjectKey"
       - $ref: "#/components/parameters/VersionId"
@@ -542,6 +547,7 @@ paths:
   /v1/buckets/{bucket}/object/retention:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
       - $ref: "#/components/parameters/Bucket"
       - $ref: "#/components/parameters/ObjectKey"
       - $ref: "#/components/parameters/VersionId"
@@ -570,6 +576,7 @@ paths:
   /v1/buckets/{bucket}/object/legal-hold:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
       - $ref: "#/components/parameters/Bucket"
       - $ref: "#/components/parameters/ObjectKey"
       - $ref: "#/components/parameters/VersionId"
@@ -608,6 +615,7 @@ paths:
         object id given.
       parameters:
         - $ref: "#/components/parameters/Organisation"
+        - $ref: "#/components/parameters/RequestId"
       requestBody:
         required: true
         content:
@@ -670,6 +678,7 @@ paths:
         in the audit log, with the purpose and object id given.
       parameters:
         - $ref: "#/components/parameters/Organisation"
+        - $ref: "#/components/parameters/RequestId"
       requestBody:
         required: true
         content:
@@ -723,9 +732,10 @@ paths:
         The `fields` scope. Each field's index key is derived from the current version of the
         organisation's index secret (formats/index.md), which nobody is given; with `version`, from
         that version, while it exists (to search rows not yet recomputed). Every loan is in the
-        audit log.
+        audit log, with the purpose given.
       parameters:
         - $ref: "#/components/parameters/Organisation"
+        - $ref: "#/components/parameters/RequestId"
       requestBody:
         required: true
         content:
@@ -741,6 +751,7 @@ paths:
                   maxItems: 1000
                   items: { $ref: "#/components/schemas/Field" }
                 version: { type: integer, minimum: 1 }
+                purpose: { $ref: "#/components/schemas/Purpose" }
       responses:
         "200":
           description: Each field's key, in the order asked.
@@ -778,8 +789,10 @@ paths:
       description: |
         The `fields` scope. Each item is sealed with a data key of its subject, or of the
         organisation where the subject is null. A value is at most 1 MiB, a request at most 8 MiB.
+        Each entry is in the audit log with the purpose given.
       parameters:
         - $ref: "#/components/parameters/Organisation"
+        - $ref: "#/components/parameters/RequestId"
       requestBody:
         required: true
         content:
@@ -805,6 +818,7 @@ paths:
                       field: { $ref: "#/components/schemas/Field" }
                       text: { type: string, description: "The value as text (UTF-8). Exactly one of text and bytes." }
                       bytes: { $ref: "#/components/schemas/Bytes" }
+                purpose: { $ref: "#/components/schemas/Purpose" }
       responses:
         "200":
           description: Each sealed value, or why it is refused, in the order given.
@@ -839,9 +853,11 @@ paths:
       description: |
         The `fields` scope. Each item names the field it was sealed for and the subject the caller
         expects, from the row it read the value from (null for an organisation's own value): a
-        value sealed for another subject is refused (`wrong_subject`).
+        value sealed for another subject is refused (`wrong_subject`). Each entry is in the audit
+        log with the purpose given.
       parameters:
         - $ref: "#/components/parameters/Organisation"
+        - $ref: "#/components/parameters/RequestId"
       requestBody:
         required: true
         content:
@@ -866,6 +882,7 @@ paths:
                         oneOf:
                           - $ref: "#/components/schemas/SubjectId"
                           - type: "null"
+                purpose: { $ref: "#/components/schemas/Purpose" }
       responses:
         "200":
           description: Each value, or why it is refused, in the order given.
@@ -896,6 +913,7 @@ paths:
   /v1/audit/events:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
     get:
       tags: [audit]
       operationId: listAuditEvents
@@ -937,6 +955,7 @@ paths:
   /v1/audit/export:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
     get:
       tags: [audit]
       operationId: exportAudit
@@ -968,6 +987,7 @@ paths:
   /v1/audit/head:
     parameters:
       - $ref: "#/components/parameters/Organisation"
+      - $ref: "#/components/parameters/RequestId"
     get:
       tags: [audit]
       operationId: getAuditHead
@@ -1038,6 +1058,15 @@ components:
         The organisation an account's key acts as. An organisation's key may omit it, or must name
         its own.
       schema: { $ref: "#/components/schemas/OrganisationId" }
+    RequestId:
+      name: Moitus-Request-Id
+      in: header
+      required: false
+      description: |
+        The caller's own id for the request, recorded as the audit entries' request_id and
+        answered back: 8 to 64 of A-Z, a-z, 0-9, ".", "_" and "-", opaque, never a personal value.
+        Any other value is ignored, and moitus makes one.
+      schema: { type: string, pattern: "^[A-Za-z0-9._-]{8,64}$" }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
