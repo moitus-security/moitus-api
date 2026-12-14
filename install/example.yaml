@@ -11,6 +11,7 @@ front:
 key_store:
   kind: gcpkms
   key: projects/example/locations/us/keyRings/moitus/cryptoKeys/root
+  backup_key: projects/example/locations/us/keyRings/moitus/cryptoKeys/backups
 storage:
   kind: s3
   bucket: moitus-example-us

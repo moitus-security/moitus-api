@@ -1949,10 +1949,10 @@
             "to_version": "1.0.0",
             "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
             "licence_sha256": "da7511131bfa028c907848b1ee75a1c3c68db7845013cc7058db9da4f0dab8c8",
-            "config_sha256": "a7c542bb5ad0abfe39686241fd51795be0606e042aba2ee363a361a5a307f183"
+            "config_sha256": "18b1598a9a2c6bc2291aa3bab427b16b844255c41c9a8b8d3d20ce1c1e8d74ef"
           },
           "prev": "0000000000000000000000000000000000000000000000000000000000000000",
-          "hash": "491d60385cd38eb0b686723056849875f24130be7a83e44b05a6c487b8890dad"
+          "hash": "8b9e8df68d20ca260567f55d9ecf6d5dc3e2d0219acdbce820880f3c505ee0f1"
         },
         {
           "seq": 2,
@@ -1977,10 +1977,10 @@
             "to_version": "1.0.0",
             "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
             "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-            "config_sha256": "a7c542bb5ad0abfe39686241fd51795be0606e042aba2ee363a361a5a307f183"
+            "config_sha256": "18b1598a9a2c6bc2291aa3bab427b16b844255c41c9a8b8d3d20ce1c1e8d74ef"
           },
-          "prev": "491d60385cd38eb0b686723056849875f24130be7a83e44b05a6c487b8890dad",
-          "hash": "3629468b4f918b8e8658d95345d5973cfd3768d39a4f8c9be92f2da325a21a0e"
+          "prev": "8b9e8df68d20ca260567f55d9ecf6d5dc3e2d0219acdbce820880f3c505ee0f1",
+          "hash": "6b2fde07e7fbbaf4edfdbb91ed85dee8e1ad04baa136f5610ed9a72cb95b3bd2"
         },
         {
           "seq": 3,
@@ -2005,10 +2005,10 @@
             "to_version": "1.0.0",
             "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
             "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-            "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+            "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
           },
-          "prev": "3629468b4f918b8e8658d95345d5973cfd3768d39a4f8c9be92f2da325a21a0e",
-          "hash": "8c41c3f6600cb0d2faa8790d60d1f99b8bf82272028286a44271136996b319c5"
+          "prev": "6b2fde07e7fbbaf4edfdbb91ed85dee8e1ad04baa136f5610ed9a72cb95b3bd2",
+          "hash": "105f460984414f2a79be749458254645dd72402010349d7fa1884253a27e771e"
         },
         {
           "seq": 4,
@@ -2033,10 +2033,10 @@
             "to_version": "1.1.0",
             "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
             "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-            "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+            "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
           },
-          "prev": "8c41c3f6600cb0d2faa8790d60d1f99b8bf82272028286a44271136996b319c5",
-          "hash": "ae3f421e7b7b922f42fad2b14f23af62fb2f72af2b70ec684f34ddfd1ff357b7"
+          "prev": "105f460984414f2a79be749458254645dd72402010349d7fa1884253a27e771e",
+          "hash": "5b752578006a5ab51009a3d69bf355c5ce654517adda6e9bffbe9a9c2bd64a63"
         },
         {
           "seq": 5,
@@ -2061,10 +2061,10 @@
             "to_version": "1.0.0",
             "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
             "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-            "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+            "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
           },
-          "prev": "ae3f421e7b7b922f42fad2b14f23af62fb2f72af2b70ec684f34ddfd1ff357b7",
-          "hash": "d9bbb55cb035aea857f06088b86ce7317d54a1e0594b62cb4656a812c94d3bf3"
+          "prev": "5b752578006a5ab51009a3d69bf355c5ce654517adda6e9bffbe9a9c2bd64a63",
+          "hash": "51522d5ca1428a5744e7b71eae74f48d039efc4c2bf0585a26d21643255437b4"
         },
         {
           "seq": 6,
@@ -2089,10 +2089,10 @@
             "to_version": "1.1.0",
             "release_sha256": "47781085d984d846cbd8d1bf004eec92cdc2148ea2d9eea115067d9472e22c5c",
             "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-            "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+            "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
           },
-          "prev": "d9bbb55cb035aea857f06088b86ce7317d54a1e0594b62cb4656a812c94d3bf3",
-          "hash": "7710fbb07ae9dac105defca68dc499ec5d43da366d29b1cecd4354812dc098a2"
+          "prev": "51522d5ca1428a5744e7b71eae74f48d039efc4c2bf0585a26d21643255437b4",
+          "hash": "70103a4aed288846ddf61cf02c3c7c7cf037ab0b24047d0b6714f2f6d6124a17"
         }
       ],
       "head": {
@@ -2101,12 +2101,12 @@
         "organisation": "",
         "environment": "",
         "seq": 6,
-        "hash": "7710fbb07ae9dac105defca68dc499ec5d43da366d29b1cecd4354812dc098a2",
+        "hash": "70103a4aed288846ddf61cf02c3c7c7cf037ab0b24047d0b6714f2f6d6124a17",
         "restores": 0,
         "signed_at": "2027-02-02T10:00:00.000Z",
         "key_id": "test-audit-1",
-        "bytes": "00106d6f697475732d62696e64696e672f31000a61756469742d68656164000275730000000000000008000000000000000600207710fbb07ae9dac105defca68dc499ec5d43da366d29b1cecd4354812dc098a2000800000000000000000018323032372d30322d30325431303a30303a30302e3030305a000c746573742d61756469742d31",
-        "signature": "3046022100be3469dbd87c4269811d21271f9f7b417caf4153b46493f05f12d66c535f8b5b022100840da233a29b278ca77be0cab884d855f11e0240f4062cd05f7624c349a46eb7"
+        "bytes": "00106d6f697475732d62696e64696e672f31000a61756469742d686561640002757300000000000000080000000000000006002070103a4aed288846ddf61cf02c3c7c7cf037ab0b24047d0b6714f2f6d6124a17000800000000000000000018323032372d30322d30325431303a30303a30302e3030305a000c746573742d61756469742d31",
+        "signature": "30450220478236c06d5c537d88c029fddc5084698c38bbcc49fac05ef5c867c9e9281cfc02210096583b3f4a0a51bca3c5cc071a7e65ab30874cf9c8e244d5b60f293dbbf15ec2"
       }
     },
     "refused": [
@@ -2137,10 +2137,10 @@
               "to_version": "1.0.0",
               "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
               "licence_sha256": "da7511131bfa028c907848b1ee75a1c3c68db7845013cc7058db9da4f0dab8c8",
-              "config_sha256": "a7c542bb5ad0abfe39686241fd51795be0606e042aba2ee363a361a5a307f183"
+              "config_sha256": "18b1598a9a2c6bc2291aa3bab427b16b844255c41c9a8b8d3d20ce1c1e8d74ef"
             },
             "prev": "0000000000000000000000000000000000000000000000000000000000000000",
-            "hash": "491d60385cd38eb0b686723056849875f24130be7a83e44b05a6c487b8890dad"
+            "hash": "8b9e8df68d20ca260567f55d9ecf6d5dc3e2d0219acdbce820880f3c505ee0f1"
           },
           {
             "seq": 2,
@@ -2165,10 +2165,10 @@
               "to_version": "1.0.0",
               "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
               "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-              "config_sha256": "a7c542bb5ad0abfe39686241fd51795be0606e042aba2ee363a361a5a307f183"
+              "config_sha256": "18b1598a9a2c6bc2291aa3bab427b16b844255c41c9a8b8d3d20ce1c1e8d74ef"
             },
-            "prev": "491d60385cd38eb0b686723056849875f24130be7a83e44b05a6c487b8890dad",
-            "hash": "b0bdc195d46bf74bdbc3f3c3e0206209a22b6ba2d1c6272ed97567fe10c748d7"
+            "prev": "8b9e8df68d20ca260567f55d9ecf6d5dc3e2d0219acdbce820880f3c505ee0f1",
+            "hash": "162607f71b6ce50e853a648fa47baff04501afa1b66c719218cee0c60039e885"
           },
           {
             "seq": 3,
@@ -2193,10 +2193,10 @@
               "to_version": "1.0.0",
               "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
               "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-              "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+              "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
             },
-            "prev": "b0bdc195d46bf74bdbc3f3c3e0206209a22b6ba2d1c6272ed97567fe10c748d7",
-            "hash": "cbd2464e306139298f860091a76c79742c892683c6c7fa94e5bbfc02a48b276e"
+            "prev": "162607f71b6ce50e853a648fa47baff04501afa1b66c719218cee0c60039e885",
+            "hash": "ccafe27336983a9b5e5d805a9d48c82440893de1162618c71ba43a5a7495d617"
           },
           {
             "seq": 4,
@@ -2221,10 +2221,10 @@
               "to_version": "1.1.0",
               "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
               "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-              "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+              "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
             },
-            "prev": "cbd2464e306139298f860091a76c79742c892683c6c7fa94e5bbfc02a48b276e",
-            "hash": "84b5778fa1b022fc390d79aff558a4606a52e4c6c66a49342dc20bc577d77fce"
+            "prev": "ccafe27336983a9b5e5d805a9d48c82440893de1162618c71ba43a5a7495d617",
+            "hash": "b4ffa7c92a1a2061bd069c633407eea07253a972ab628a9d0ccb90cf8cec4386"
           },
           {
             "seq": 5,
@@ -2249,10 +2249,10 @@
               "to_version": "1.0.0",
               "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
               "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-              "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+              "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
             },
-            "prev": "84b5778fa1b022fc390d79aff558a4606a52e4c6c66a49342dc20bc577d77fce",
-            "hash": "6317619e3508166f6320201445d1bf181de8f811440c2fd5979a14c051698ef7"
+            "prev": "b4ffa7c92a1a2061bd069c633407eea07253a972ab628a9d0ccb90cf8cec4386",
+            "hash": "4322ddee574b135a01e43534332bc4b45064f08805eda3f5bd4e0c508b16e2cb"
           },
           {
             "seq": 6,
@@ -2277,10 +2277,10 @@
               "to_version": "1.1.0",
               "release_sha256": "47781085d984d846cbd8d1bf004eec92cdc2148ea2d9eea115067d9472e22c5c",
               "licence_sha256": "9ed4e7de76950fab370dacac081f6a82bb6ba367b40c94ee3430be9a31dd6266",
-              "config_sha256": "4b0cacedc3d26cf5c25e09a074f03fedf06bcaebd17071b7569b6df2f250f161"
+              "config_sha256": "24101e84ae8ba1017a23fe9658d058894ec0945ae3a9ca0b36351086db5b2264"
             },
-            "prev": "6317619e3508166f6320201445d1bf181de8f811440c2fd5979a14c051698ef7",
-            "hash": "970c954a16d1928159b57d68b581267199ae17971bf2d769e1621fb37dc14c9f"
+            "prev": "4322ddee574b135a01e43534332bc4b45064f08805eda3f5bd4e0c508b16e2cb",
+            "hash": "772abd3e060371311429c57a0496f4b20c9f9f154a8ada03f885dfc402130818"
           }
         ],
         "head": {
@@ -2289,12 +2289,12 @@
           "organisation": "",
           "environment": "",
           "seq": 6,
-          "hash": "970c954a16d1928159b57d68b581267199ae17971bf2d769e1621fb37dc14c9f",
+          "hash": "772abd3e060371311429c57a0496f4b20c9f9f154a8ada03f885dfc402130818",
           "restores": 0,
           "signed_at": "2027-02-02T10:00:00.000Z",
           "key_id": "test-audit-1",
-          "bytes": "00106d6f697475732d62696e64696e672f31000a61756469742d6865616400027573000000000000000800000000000000060020970c954a16d1928159b57d68b581267199ae17971bf2d769e1621fb37dc14c9f000800000000000000000018323032372d30322d30325431303a30303a30302e3030305a000c746573742d61756469742d31",
-          "signature": "30440220059919ceb4b99a40cf6671ce07db00d53b18483f3d323c61cc66cad2f4c738de02205075ee284b7ea40e3edc8a0a82ac5d5f2e07240f7da1898a8e81e1fcdf1a439e"
+          "bytes": "00106d6f697475732d62696e64696e672f31000a61756469742d6865616400027573000000000000000800000000000000060020772abd3e060371311429c57a0496f4b20c9f9f154a8ada03f885dfc402130818000800000000000000000018323032372d30322d30325431303a30303a30302e3030305a000c746573742d61756469742d31",
+          "signature": "3046022100f20e4a0362ac5f75b1f71f086ae88d2d66ff18fd2a5a0b8f278d59a98622699e022100f5f11e4998a1997d885fc6d8956a474ad784929af0a7ffe1584f9f563f9e9d76"
         }
       },
       {
@@ -2324,10 +2324,10 @@
               "to_version": "1.0.0",
               "release_sha256": "f64fcdcfe84863af3fe76c34b545b93c53c8ed1b22a11be5e12fadbaad2f1cd3",
               "licence_sha256": "da7511131bfa028c907848b1ee75a1c3c68db7845013cc7058db9da4f0dab8c8",
-              "config_sha256": "a7c542bb5ad0abfe39686241fd51795be0606e042aba2ee363a361a5a307f183"
+              "config_sha256": "18b1598a9a2c6bc2291aa3bab427b16b844255c41c9a8b8d3d20ce1c1e8d74ef"
             },
             "prev": "0000000000000000000000000000000000000000000000000000000000000000",
-            "hash": "9493b8892f2ff89ef5797a47a027e663d6b0b1103ed6dce6a52c40c9dee56785"
+            "hash": "8a8d57d65b9284cbcee2976a7fe3f39836561c7e2556c590b5da27b4b142e356"
           }
         ],
         "head": {
@@ -2336,12 +2336,12 @@
           "organisation": "",
           "environment": "live",
           "seq": 1,
-          "hash": "9493b8892f2ff89ef5797a47a027e663d6b0b1103ed6dce6a52c40c9dee56785",
+          "hash": "8a8d57d65b9284cbcee2976a7fe3f39836561c7e2556c590b5da27b4b142e356",
           "restores": 0,
           "signed_at": "2026-12-15T10:00:00.000Z",
           "key_id": "test-audit-1",
-          "bytes": "00106d6f697475732d62696e64696e672f31000a61756469742d686561640002757300186163635f376d326b71397834633876317736746233687a64000000046c6976650008000000000000000100209493b8892f2ff89ef5797a47a027e663d6b0b1103ed6dce6a52c40c9dee56785000800000000000000000018323032362d31322d31355431303a30303a30302e3030305a000c746573742d61756469742d31",
-          "signature": "3046022100c0c0d405e0c9424e8d1bf4c9cd5c0f478ab9dab533d3e7bf962eb0fd3bb8d459022100a5ee449b7f8f781e7ac95c29c2addad1c87c955859b44a3a1a967fe07078d5af"
+          "bytes": "00106d6f697475732d62696e64696e672f31000a61756469742d686561640002757300186163635f376d326b71397834633876317736746233687a64000000046c6976650008000000000000000100208a8d57d65b9284cbcee2976a7fe3f39836561c7e2556c590b5da27b4b142e356000800000000000000000018323032362d31322d31355431303a30303a30302e3030305a000c746573742d61756469742d31",
+          "signature": "3044022068575f618b8eb5cc3ef3afe00d24e08587ecf437f08d2afe30707ffdefe7d0c30220249f371eddfecb2a4638e14f2f3f6c86083c8faa49e5233d0dc36ae211158a10"
         }
       }
     ]

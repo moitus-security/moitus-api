@@ -89,7 +89,14 @@
         "file": {
           "$ref": "#/$defs/path"
         },
+        "backup_keys": {
+          "$ref": "#/$defs/path"
+        },
         "key": {
+          "type": "string",
+          "pattern": "^projects/[^/]+/locations/[^/]+/keyRings/[^/]+/cryptoKeys/[^/]+$"
+        },
+        "backup_key": {
           "type": "string",
           "pattern": "^projects/[^/]+/locations/[^/]+/keyRings/[^/]+/cryptoKeys/[^/]+$"
         },
@@ -105,13 +112,19 @@
             }
           },
           "required": [
-            "file"
+            "file",
+            "backup_keys"
           ],
           "not": {
             "anyOf": [
               {
                 "required": [
                   "key"
+                ]
+              },
+              {
+                "required": [
+                  "backup_key"
                 ]
               },
               {
@@ -129,11 +142,21 @@
             }
           },
           "required": [
-            "key"
+            "key",
+            "backup_key"
           ],
           "not": {
-            "required": [
-              "file"
+            "anyOf": [
+              {
+                "required": [
+                  "file"
+                ]
+              },
+              {
+                "required": [
+                  "backup_keys"
+                ]
+              }
             ]
           }
         }
