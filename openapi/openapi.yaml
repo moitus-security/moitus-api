@@ -176,8 +176,9 @@ paths:
       operationId: createAccessKey
       summary: Create an access key; its secret is shown once, in this answer
       description: |
-        The `admin` scope. The new key has only scopes the creating key has, in the creating key's
-        environment, and in its organisation (an account's key may create an organisation's).
+        The `admin` scope. The new key has only scopes the creating key has (`admin` holds
+        `subjects`), in the creating key's environment, and in its organisation (an account's key
+        may create an organisation's).
       requestBody:
         required: true
         content:
@@ -224,6 +225,7 @@ paths:
       tags: [subjects]
       operationId: listSubjects
       summary: The organisation's subjects, in its environment
+      description: The `subjects` or `audit` scope (`admin` holds `subjects`).
       parameters:
         - $ref: "#/components/parameters/Limit"
         - $ref: "#/components/parameters/Cursor"
@@ -245,11 +247,11 @@ paths:
       operationId: createSubject
       summary: Register subjects; moitus answers each one's id
       description: |
-        The `admin` scope, at the organisation's home region. moitus issues each subject's id
-        (`sub_` and 20 characters) and makes its key in the home region; the organisation keeps
-        the id beside its own record. No id an organisation chooses, and so nothing personal,
-        reaches the records that outlive an erasure. Nothing is sealed for a subject before it is
-        registered.
+        The `subjects` scope (`admin` holds it), at the organisation's home region. moitus
+        issues each subject's id (`sub_` and 20 characters) and makes its key in the home region;
+        the organisation keeps the id beside its own record. No id an organisation chooses, and
+        so nothing personal, reaches the records that outlive an erasure. Nothing is sealed for a
+        subject before it is registered.
 
         A subject's key in another region is made the first time something is sealed for it there,
         and only once the home region confirms the subject is registered and not erased (asked at
@@ -299,6 +301,7 @@ paths:
       tags: [subjects]
       operationId: getSubject
       summary: One subject; an erased one answers with its erasure
+      description: The `subjects` or `audit` scope (`admin` holds `subjects`).
       responses:
         "200":
           description: The subject.
@@ -1315,7 +1318,10 @@ components:
 
     Scope:
       type: string
-      enum: [files, fields, admin, audit, erase]
+      description: |
+        What an access key may do (README, "Scopes"). `subjects` registers, lists and reads
+        subjects; `admin` holds it. Every signed key also reads its account and organisations.
+      enum: [files, fields, admin, subjects, audit, erase]
 
     AccessKeyCreate:
       type: object

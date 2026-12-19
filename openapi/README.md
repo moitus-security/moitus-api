@@ -49,12 +49,18 @@ backups.
   |---|---|
   | `files` | the S3 API (its bucket configuration writes need `admin` too), and reading objects' records |
   | `fields` | borrowing data keys and index keys, sealing and opening values |
-  | `admin` | organisations, subjects, buckets (through the S3 API too: creating, deleting, and writing a bucket's versioning, object lock, lifecycle and CORS), retention and legal hold (through the S3 API too, a legal hold at a write included), access keys |
-  | `audit` | reading and exporting the audit log |
+  | `admin` | organisations, subjects (it holds `subjects`), buckets (through the S3 API too: creating, deleting, and writing a bucket's versioning, object lock, lifecycle and CORS), retention and legal hold (through the S3 API too, a legal hold at a write included), access keys |
+  | `subjects` | registering, listing and reading subjects |
+  | `audit` | reading and exporting the audit log, listing and reading subjects and erasures |
   | `erase` | erasing a subject or an organisation |
 
-  A request outside the key's scopes is refused (`403 forbidden`). A key creates only keys with
-  scopes it has, in its own organisation and environment.
+  Every signed key, whatever its scopes, also reads its account (`GET /v1/account`) and the
+  organisations it may act in (`GET /v1/organisations`, and each by its id): their metadata
+  (names, regions, countries served, limits), never a subject, a key or a value. A request outside
+  the key's scopes is refused (`403 forbidden`). A key creates only keys with scopes it has (a key
+  with `admin` holds `subjects`, and so may give it), in its own organisation and environment. A
+  program that only registers subjects holds `subjects` and no `admin`: besides its subjects it
+  reads only that metadata and what anyone reads (`/v1/health`, `/v1/audit/keys`).
 - **Organisation.** A key belongs to an account or to one organisation. An organisation's key acts
   in its own organisation. An account's key acts as any of its organisations by naming it in the
   header `Moitus-Organisation: org_…`; every act is recorded in that organisation's audit log with
