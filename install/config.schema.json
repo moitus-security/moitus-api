@@ -102,6 +102,9 @@
         },
         "credentials": {
           "$ref": "#/$defs/path"
+        },
+        "backup_credentials": {
+          "$ref": "#/$defs/path"
         }
       },
       "oneOf": [
@@ -131,6 +134,11 @@
                 "required": [
                   "credentials"
                 ]
+              },
+              {
+                "required": [
+                  "backup_credentials"
+                ]
               }
             ]
           }
@@ -143,7 +151,8 @@
           },
           "required": [
             "key",
-            "backup_key"
+            "backup_key",
+            "backup_credentials"
           ],
           "not": {
             "anyOf": [

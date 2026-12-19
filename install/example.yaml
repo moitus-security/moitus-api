@@ -12,6 +12,7 @@ key_store:
   kind: gcpkms
   key: projects/example/locations/us/keyRings/moitus/cryptoKeys/root
   backup_key: projects/example/locations/us/keyRings/moitus/cryptoKeys/backups
+  backup_credentials: /etc/moitus/secrets/backup_kms.json
 storage:
   kind: s3
   bucket: moitus-example-us

@@ -31,6 +31,7 @@ key_store:
   kind: gcpkms
   key: projects/example/locations/us/keyRings/moitus/cryptoKeys/root
   backup_key: projects/example/locations/us/keyRings/moitus/cryptoKeys/backups
+  backup_credentials: /etc/moitus/secrets/backup_kms.json
 storage:
   kind: s3
   bucket: moitus-example-us
@@ -63,8 +64,9 @@ settings:
 | `key_store.file` | with `file`: the file holding the root key, 64 hex characters |
 | `key_store.backup_keys` | with `file`: the folder holding the backup keys, one file of 32 random bytes per UTC day, made by the day's first backup and deleted by `moitus backups prune` once the day began longer ago than the backups' window (`BACKUP_KEEP`, 30 days, a setting of `moitus`) less an hour: then no backup made that day opens again, as far as the disk forgets a file deleted. A folder apart from `backups` and `state`, none inside another |
 | `key_store.key` | with `gcpkms`: the Cloud KMS key's resource name, `projects/…/locations/…/keyRings/…/cryptoKeys/…`, a symmetric key for encryption |
-| `key_store.backup_key` | with `gcpkms`: the Cloud KMS key holding the backup keys, another than `key`, named alike: a symmetric key for encryption whose versions are destroyed one day after they are scheduled to be (its `destroy_scheduled_duration`, 1 day at most). Each UTC day's backups are sealed under a version of its own, made by the day's first backup; `moitus backups prune` schedules its destruction once the day began longer ago than the backups' window (`BACKUP_KEEP`, 30 days, a setting of `moitus`) less that duration and an hour, so it is destroyed within the window, and no backup made that day opens again. The identity `moitus` runs as makes, uses and destroys its versions |
-| `key_store.credentials` | with `gcpkms`, optional: a service account's key file, for both keys; the machine's own identity without it |
+| `key_store.backup_key` | with `gcpkms`: the Cloud KMS key holding the backup keys, another than `key`, named alike: a symmetric key for encryption whose versions are destroyed one day after they are scheduled to be (its `destroy_scheduled_duration`, 1 day at most). Each UTC day's backups are sealed under a version of its own, made by the day's first backup; `moitus backups prune` schedules its destruction once the day began longer ago than the backups' window (`BACKUP_KEEP`, 30 days, a setting of `moitus`) less that duration and an hour, so it is destroyed within the window, and no backup made that day opens again. The service account of `key_store.backup_credentials` makes, uses and destroys its versions |
+| `key_store.credentials` | with `gcpkms`, optional: a service account's key file, for `key`; the machine's own identity without it |
+| `key_store.backup_credentials` | with `gcpkms`: the key file of a service account of its own, for `backup_key`: read by the `moitus` command alone, never given to a program, and no other piece's file (not `key_store.credentials`, nor `storage.credentials`) |
 | `storage.kind` | where the files are: `s3` (Amazon S3 or any S3-compatible storage: R2, MinIO) or `gcs` |
 | `storage.bucket` | the bucket, which moitus alone uses |
 | `storage.endpoint` | with `s3`, optional: the storage's address: `https://`, or `http://` only for a host on the installation's own network: a loopback or private address (`127.0.0.0/8`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), or a name of one label (no dot), which `moitus check` resolves to such addresses only; Amazon S3 without it |
@@ -80,7 +82,7 @@ settings:
 
 Every path is absolute, and holds no `:` (each file is mounted into its program at its own path,
 and a `:` would split the mount). The files that hold secrets are `front.certificate_key`,
-`key_store.file`, `key_store.credentials`, `storage.access_key`, `storage.secret_key`,
+`key_store.file`, `key_store.credentials`, `key_store.backup_credentials`, `storage.access_key`, `storage.secret_key`,
 `storage.credentials`, every `databases.*` and `registry_token`: each must belong to the user that
 runs `moitus`, with mode `0400` or `0440`. The `backups` folder holds copies of every database, the vault's included: it
 must belong to that user with mode `0700`, and so must `state`, which holds the secrets `moitus`
@@ -101,12 +103,18 @@ when; `vectors/config.json` gives each valid file's SHA-256.
 - **`moitus check`**: the file, then every piece it names: the licence checks, signed by none of
   the keys the installation's releases retired (formats/signed.md, "Retiring a key"; none before
   `moitus install`), and is in force; the key store answers (a wrap and an unwrap of a test value),
-  and so do its backup keys (a test key made, a test value wrapped and unwrapped under it, and the
-  test key destroyed; with `gcpkms`, the backup key's `destroy_scheduled_duration` 1 day at most); the bucket takes a write, a read and a
-  delete; each database is reached, and is empty or moitus's own (its migrations all among the
-  release's, none with another SHA-256); the certificate covers both addresses. It names each
-  piece that fails and keeps nothing: the test object it writes it deletes, the test key it makes
-  it destroys, and it changes no setting, key or database.
+  and so do its backup keys: a test value wrapped and unwrapped under the day's backup key, made
+  if there is none, as the day's first backup would; with `gcpkms`, the backup key is for
+  encryption, its `destroy_scheduled_duration` is 1 day at most, and
+  `backup_credentials`' service account holds each permission the backup keys need on it; with
+  `file`, the folder holds nothing but the days' keys (a file of anything else written over an
+  hour before fails); and no day's backup key outlived the backups' window (`BACKUP_KEEP` less
+  that duration), naming the days, as when `moitus backups prune` does not run every hour. The
+  bucket takes a write, a read and a delete; each database is reached, and is empty or moitus's
+  own (its migrations all among the release's, none with another SHA-256); the certificate
+  covers both addresses. It names each piece that fails and keeps nothing: the test object it
+  writes it deletes, and it changes no setting or database, and makes no key but the day's backup
+  key, as the day's first backup would.
 - **`moitus install`**: the check, then the installation set up from zero: the secrets it makes
   written to `state/secrets`, the databases migrated, the release it installs kept with the keys
   it retires, the programs started (`installation.install` in the installation's chain,
@@ -116,7 +124,9 @@ when; `vectors/config.json` gives each valid file's SHA-256.
 - **`moitus apply`**: the check, then a changed file put in force (`installation.configure`).
 - **`moitus backups prune`**, run every hour (the operators' scheduler): each day's backup key
   destroyed, or scheduled to be, as `key_store.backup_key` and `key_store.backup_keys` say, and
-  the backups sealed under it deleted.
+  the backups sealed under it deleted; with `file`, what a key being made left when its run
+  stopped (a `.key.*` file written over an hour before) deleted too. Past a key or a folder it
+  cannot remove it carries on, and names every one it could not.
 
 ## Updating
 
