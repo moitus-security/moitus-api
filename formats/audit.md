@@ -184,9 +184,9 @@ checks it from the installation itself, with `moitus`, against the same publishe
 |---|---|
 | `installation.install` | once, when `moitus install` set the installation up: `from_version` empty |
 | `installation.update` | when an update ended: `ok`, or `failed` with the step that failed (below) |
-| `installation.rollback` | when the installation went back to an earlier version, by itself after a failed update or by hand: `from_version` the version left, `to_version` the version returned to |
+| `installation.rollback` | when the installation went back to an earlier version, by itself after a failed update or by hand: `from_version` the version left, `to_version` the version returned to; by hand, `failed` with the step that failed (below) |
 | `installation.licence` | when the installation took in a licence (a new file): `from_version` and `to_version` the version running |
-| `installation.configure` | when `moitus apply` put a changed configuration file in force (install/README.md): `from_version` and `to_version` the version running |
+| `installation.configure` | when `moitus apply` put a changed configuration file in force (install/README.md): `from_version` and `to_version` the version running; or `failed` with the step that failed (below) |
 
 Each has an `installation` object of its own, and no other entry has one:
 
@@ -198,15 +198,18 @@ Each has an `installation` object of its own, and no other entry has one:
 | `licence_sha256` | the SHA-256 of the licence's file (signed.md) in force once the act is done: the one taken in, for `installation.licence` |
 | `config_sha256` | the SHA-256 of the configuration file's bytes (install/README.md) in force once the act is done |
 
-Each is 32 bytes, in hex in an export. On a failed `installation.update`, all three are what runs
-after it: the release before, as the rollback that follows says.
+Each is 32 bytes, in hex in an export. On a failed `installation.update`, `installation.rollback`
+or `installation.configure`, all three are what runs after it: the release and the file in force
+before, as the rollback that follows a failed update says.
 
 Its `caller` is `operator:<id>` as in "A restored chain", or `moitus` for what the installation did
 by itself (a rollback after a failed check); its `request_id` starts `run_`, one per run of the
-command, so a failed update and the rollback it caused share it. A failed `installation.update`'s
-`error` names the step: `signature` (the release did not check), `check` (an install check failed
-again), `backup` (a backup did not verify), `migration`, `rollout` (a copy did not answer its health
-check or its request) or `watch` (errors or latency rose after the last copy).
+command, so a failed update and the rollback it caused share it. A failed entry's `error` names
+the step: `signature` (the release did not check), `check` (an install check failed again),
+`backup` (a prune of the backups past their window failed, or a backup did not verify),
+`migration`, `rollout` (a copy did not answer its health check or its request) or `watch` (errors
+or latency rose after the last copy). An update fails at any of them; a rollback at `signature`,
+`check`, `rollout` or `watch`; `moitus apply` at `check`, `rollout` or `watch`.
 
 ## Checking an export
 

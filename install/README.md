@@ -73,7 +73,7 @@ settings:
 | `storage.region` | with `s3`: the storage's region (`auto` for R2) |
 | `storage.access_key`, `storage.secret_key` | with `s3`, optional, together: the files holding the access key's id and secret; the machine's own role without them |
 | `storage.credentials` | with `gcs`, optional: a service account's key file; the machine's own identity without it |
-| `databases.global`, `.cell`, `.audit`, `.vault`, `.registry` | for each of moitus's five PostgreSQL databases, the file holding its URL (`postgres://`, its password in it); five different databases, `vault` and `registry` on a server only the vault reaches |
+| `databases.global`, `.cell`, `.audit`, `.vault`, `.registry` | for each of moitus's five PostgreSQL databases, the file holding its URL (`postgres://`, its password in its user part, never in its query as `password`, `passfile` or `sslpassword`); five different databases, `vault` and `registry` on a server only the vault reaches |
 | `copies.api`, `copies.s3` | how many copies of each, 1 to 64 (2 when absent); the vault runs one |
 | `registry_token` | the file holding the read-only token for moitus's image registry that comes with the licence |
 | `backups` | the folder an update backs up the databases to before it changes anything, each backup sealed under its day's backup key (`key_store.backup_key` or `key_store.backup_keys`) |
@@ -106,9 +106,13 @@ when; `vectors/config.json` gives each valid file's SHA-256.
   and so do its backup keys: a test value wrapped and unwrapped under the day's backup key, made
   if there is none, as the day's first backup would; with `gcpkms`, the backup key is for
   encryption, its `destroy_scheduled_duration` is 1 day at most, and
-  `backup_credentials`' service account holds each permission the backup keys need on it; with
-  `file`, the folder holds nothing but the days' keys (a file of anything else written over an
-  hour before fails); and no day's backup key outlived the backups' window (`BACKUP_KEEP` less
+  `backup_credentials`' service account holds each permission the backup keys need on it, is no
+  other key file's account of the file (its `client_email`), and neither the root key's identity
+  (`credentials`, or the machine's own) nor, with `gcs`, the storage's (`storage.credentials`)
+  holds any of `cloudkms.cryptoKeyVersions.destroy`, `useToEncrypt`, `useToDecrypt` or
+  `restore`, or `cloudkms.cryptoKeys.setIamPolicy`, on the backup key; with `file`, the folder
+  holds nothing but the days' keys, each a file of its own (a link, or anything else written over
+  an hour before, fails); and no day's backup key outlived the backups' window (`BACKUP_KEEP` less
   that duration), naming the days, as when `moitus backups prune` does not run every hour. The
   bucket takes a write, a read and a delete; each database is reached, and is empty or moitus's
   own (its migrations all among the release's, none with another SHA-256); the certificate
@@ -120,13 +124,23 @@ when; `vectors/config.json` gives each valid file's SHA-256.
   it retires, the programs started (`installation.install` in the installation's chain,
   formats/audit.md).
 - **`moitus update`**: the check again before and after, and the databases backed up before it
-  changes anything, sealed under the day's backup key (`installation.update`).
-- **`moitus apply`**: the check, then a changed file put in force (`installation.configure`).
+  changes anything (`installation.update`): first the backups past their window pruned, as
+  `moitus backups prune` does; then each database into
+  `backups/<UTC day>/<run>/<database>.dump` (`0600`, in folders `0700`), sealed under the day's
+  backup key, bound to the installation, the region, the run and the database, and verified:
+  opened back whole, and read by `pg_restore --list`. A prune or a backup that fails stops the
+  update before it changes anything (error `backup`).
+- **`moitus apply`**: the check, then a changed file put in force (`installation.configure`; a
+  check or a rollout that fails records it `failed`, the file before still in force).
 - **`moitus backups prune`**, run every hour (the operators' scheduler): each day's backup key
   destroyed, or scheduled to be, as `key_store.backup_key` and `key_store.backup_keys` say, and
   the backups sealed under it deleted; with `file`, what a key being made left when its run
   stopped (a `.key.*` file written over an hour before) deleted too. Past a key or a folder it
   cannot remove it carries on, and names every one it could not.
+- **`moitus backups open <file> <backup> <dump>`**, as the same user, the last resort: the dump a
+  backup of `moitus update` holds, written to the new file `<dump>` (`0600`) once the whole
+  backup opened, for restoring it with `pg_restore`. A backup changed, cut short, moved to another
+  name or folder, or of a day whose key is destroyed leaves no `<dump>`.
 
 ## Updating
 
