@@ -92,13 +92,15 @@ alarm, so whoever can write the audit database cannot have a rewritten chain sig
 ```
 head bytes = binding("audit-head", region, account, organisation, environment, uint64 seq, hash,
                      uint64 restores, signed_at, key id)
-signature  = ECDSA P-256 over SHA-256(head bytes), ASN.1 DER
+signature  = by the key the key id names, in its algorithm (README.md, "Signatures"),
+             of the head bytes
 ```
 
 with `restores` the chain's count of accepted restores (below), 0 until the first.
 
-The signing keys are held by the region's key store and published by their id, each with the
-time it signs from (`since`) and, once retired, until (`until`), at `GET /v1/audit/keys`.
+The signing keys are held by the region's key store and published by their id, each with its
+algorithm, its public key in that algorithm's form, the time it signs from (`since`) and, once
+retired, until (`until`), at `GET /v1/audit/keys`.
 
 An entry is tamper-evident once a signed head covers it: at most the signing interval after it is
 written, or at once for an export, which carries a head signed for it.
@@ -109,15 +111,19 @@ The key that retires signs the next one, so an organisation that pins the old ke
 one from the published keys alone:
 
 ```
-rotation bytes = binding("audit-key-rotation", retiring key id, next key id, next public key, next since)
-signature      = ECDSA P-256 over SHA-256(rotation bytes) with the retiring key, ASN.1 DER
+rotation bytes = binding("audit-key-rotation", retiring key id, next key id, next key's algorithm,
+                         next public key, next since)
+signature      = by the retiring key, in its algorithm (README.md, "Signatures"),
+                 of the rotation bytes
 ```
 
-with the public key its 65-byte uncompressed point and `since` written as an entry's `at`. The
-next key is published with `rotated_from`, the retiring key's id, and `rotation_signature`; the
-retiring key's `until` is the next key's `since`. The retiring key's private half is deleted
-from the vault's database at the rotation, and from then on it signs nothing; a copy in a backup
-of the vault lasts as long as that backup.
+with the algorithm as `GET /v1/audit/keys` names it, the public key in that algorithm's form and
+`since` written as an entry's `at`. The next key may be of another algorithm than the retiring
+one: a rotation is how a region moves its heads to a new algorithm. The next key is published
+with `rotated_from`, the retiring key's id, and `rotation_signature`; the retiring key's `until`
+is the next key's `since`. The retiring key's private half is deleted from the vault's database
+at the rotation, and from then on it signs nothing; a copy in a backup of the vault lasts as long
+as that backup.
 
 ## A restored chain
 
@@ -210,8 +216,10 @@ check or its request) or `watch` (errors or latency rose after the last copy).
    `rotation_signature` checks with it is pinned in turn, and the pinned key's `until` becomes its
    `since`; rotations are followed in order. Each key is rotated once: a rotation is refused when
    a pinned key already names the same `rotated_from`, or when the retiring key's `until` is
-   already another time than the next key's `since`. A head signed outside its key's `since` and
-   `until` is refused.
+   already another time than the next key's `since`. A key of an algorithm the checker does not
+   implement, or whose public key is not of its algorithm's form, is never pinned, by a rotation
+   or otherwise; nor is a pinned key's id published again with another public key or algorithm.
+   A head signed outside its key's `since` and `until` is refused.
 2. Start from 32 zero bytes and a count of 0, or from the last head already checked: its `seq`,
    hash and count (`restores`).
 3. For each entry in order: `seq` follows the previous one, `prev` is the hash so far, and the
@@ -223,7 +231,7 @@ check or its request) or `watch` (errors or latency rose after the last copy).
    `installation`, and only in the installation's chain (`account`, `organisation` and
    `environment` empty), with `release_sha256`, `licence_sha256` and `config_sha256` of 32 bytes.
 4. The last entry's hash and `seq` are the signed head's, its count is the head's `restores`, and
-   the signature checks with the pinned key its id names.
+   the signature checks with the pinned key its id names, in that key's algorithm.
 5. **Refuse a rollback.** Keep the last head checked. The export's head is refused when the last
    head has a higher count, or the same count and a higher `seq`, or the same count and `seq` and
    another hash: the chain was rewritten. A lower count is a restore since (6).
@@ -251,12 +259,19 @@ accepted it) and treats a count the organisation has not acknowledged as needing
   with its purpose, a refusal and an erasure among them) and the account's own chain of two, each
   with its hashes, its signed head, the head's bytes and signature;
 - `other_account`: the organisation chain's first entry as another account's, with its other hash;
-- `public_key`: the uncompressed point, in hex, that checks both heads. The signing key is a test
-  key (`test-audit-1`); it signs nothing else. Its signatures are ECDSA's deterministic form
-  (RFC 6979), so the vectors are the same bytes on every run.
-- `rotation`: `test-audit-1` rotated to `test-audit-2`: the next key as `GET /v1/audit/keys`
-  publishes it (its public key in hex here), the rotation's bytes and its signature, which checks
-  with `public_key`.
+- `key`: the key that checks every head below but the rotation's, as `GET /v1/audit/keys`
+  publishes it (its public key in hex here): `test-audit-1`, of `ecdsa-p256-sha256`, a test key
+  that signs nothing else. Its signatures are ECDSA's deterministic form (RFC 6979), each with s
+  at most (n − 1) / 2, so the vectors are the same bytes on every run.
+- `rotation`: `test-audit-1` rotated to `test-audit-2`, an `ed25519` key: the next key as
+  `GET /v1/audit/keys` publishes it, the rotation's bytes and its signature, which checks with
+  `key`; `head`, the organisation's chain's head signed by `test-audit-2`, which checks with it
+  once pinned through the rotation, and with no other; and `refused`, rotations every checker
+  refuses, each with the bytes signed and the signature: one signed over bytes that do not name
+  the next key's algorithm; one to a key of an algorithm no checker implements (`none`); to an
+  `ed25519` key of 33 bytes, to the `ed25519` identity (a point of small order) and to one in a
+  non-canonical encoding (y + p); to a P-256 key in its compressed form, off the curve, and the
+  point at infinity; and `test-audit-1` published again under another algorithm.
 - `restored`: chains after restores, each in full from entry 1 with its signed head, and `before`,
   the head signed over the line the restore cut, which the chain's head supersedes: the
   organisation's chain restored to entry 3 (B 2, S 5) with one entry written since; the account's
@@ -269,7 +284,9 @@ accepted it) and treats a count the organisation has not acknowledged as needing
   `restored_hash` that is not the chain's hash at R; `checked_seq` after `restored_seq`;
   `restored_seq` not before `signed_seq`; a head whose count is not its last `audit.restored`
   entry's; a last head of the lost line at `signed_seq` with another hash than `signed_hash`; an
-  `audit.restored` entry without `restored`; and `restored` on an entry of another type.
+  `audit.restored` entry without `restored`; `restored` on an entry of another type; and the
+  organisation's chain with its head's ECDSA signature given with n − s, as r and s side by
+  side, and with a third INTEGER inside its SEQUENCE.
 - `installation`: an installation's chain in the us region (an install, a licence taken in, a
   changed configuration applied, a failed update and the rollback it caused, then an update),
   with its signed head, naming the releases and licence of `signed.json` and the configuration

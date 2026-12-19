@@ -2,11 +2,7 @@ package main
 
 import (
 	"bytes"
-	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -21,28 +17,36 @@ func TestTheVectorsAreTheFormats(t *testing.T) {
 			t.Fatal(err)
 		}
 		if name == "audit.json" {
-			var a auditVectors
-			if err := json.Unmarshal(got, &a); err != nil {
-				t.Fatal(err)
-			}
+			a := audit()
+			heads := []headJSON{a.Installation.Chain.Head}
 			for _, c := range a.Chains {
-				checkHead(t, a.PublicKey, c.Head)
+				heads = append(heads, c.Head)
 			}
 			for _, r := range a.Restored {
-				checkHead(t, a.PublicKey, r.Head)
-				checkHead(t, a.PublicKey, r.Before)
+				heads = append(heads, r.Head, r.Before)
 			}
 			for _, r := range a.Refused {
-				checkHead(t, a.PublicKey, r.Head)
+				if r.want != errSignature {
+					heads = append(heads, r.Head)
+				}
 				if r.Last != nil {
-					checkHead(t, a.PublicKey, *r.Last)
+					heads = append(heads, *r.Last)
 				}
 			}
-			checkHead(t, a.PublicKey, a.Installation.Chain.Head)
 			for _, r := range a.Installation.Refused {
-				checkHead(t, a.PublicKey, r.Head)
+				heads = append(heads, r.Head)
 			}
-			checkSignature(t, a.PublicKey, a.Rotation.Bytes, a.Rotation.Signature, "the rotation")
+			for _, h := range heads {
+				if err := checkHead(a.Key, h); err != nil {
+					t.Errorf("the audit head of entry %d, count %d: %v", h.Seq, h.Restores, err)
+				}
+			}
+			if err := checkRotation(a.Key, a.Rotation.Key, a.Rotation.Signature); err != nil {
+				t.Errorf("the rotation: %v", err)
+			}
+			if err := checkHead(a.Rotation.Key, a.Rotation.Head); err != nil {
+				t.Errorf("the head the next key signed: %v", err)
+			}
 			if a.OtherAccount.Entry.Hash == a.Chains[0].Entries[0].Hash {
 				t.Error("the same entry in another account hashes the same")
 			}
@@ -50,25 +54,6 @@ func TestTheVectorsAreTheFormats(t *testing.T) {
 		if !bytes.Equal(got, encode(v)) {
 			t.Errorf("formats/vectors/%s differs from what the formats produce: run go run ./formats/reference", name)
 		}
-	}
-}
-
-func checkHead(t *testing.T, publicKey string, head headJSON) {
-	checkSignature(t, publicKey, head.Bytes, head.Signature, "the audit head")
-}
-
-func checkSignature(t *testing.T, publicKey, bytesHex, signatureHex, what string) {
-	t.Helper()
-	pub, _ := hex.DecodeString(publicKey)
-	key, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), pub)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b, _ := hex.DecodeString(bytesHex)
-	sig, _ := hex.DecodeString(signatureHex)
-	d := sha256.Sum256(b)
-	if !ecdsa.VerifyASN1(key, d[:], sig) {
-		t.Errorf("%s's signature does not verify", what)
 	}
 }
 
@@ -149,20 +134,10 @@ func TestTheRestoreVectorsAreRestores(t *testing.T) {
 	}
 }
 
-func testKey(t *testing.T) *ecdsa.PublicKey {
-	t.Helper()
-	pub, _ := hex.DecodeString(audit().PublicKey)
-	key, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), pub)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return key
-}
-
 // The reference checker takes every chain from entry 1, and every restored chain from the head
 // before its restore, from where moitus starts the export (audit.md, "Checking an export", 6).
 func TestTheReferenceChecksTheChainsAndTheirRestores(t *testing.T) {
-	key, a := testKey(t), audit()
+	key, a := firstKey, audit()
 	for _, c := range a.Chains {
 		if err := checkExport(key, nil, c.Entries, c.Head); err != nil {
 			t.Errorf("%s: %v", c.Description, err)
@@ -192,7 +167,7 @@ func TestTheReferenceChecksTheChainsAndTheirRestores(t *testing.T) {
 
 // Every refused vector is refused by the reference checker, for its own reason.
 func TestTheReferenceRefusesEachRefusedCase(t *testing.T) {
-	key := testKey(t)
+	key := firstKey
 	for _, c := range audit().Refused {
 		if err := checkExport(key, c.Last, c.Entries, c.Head); err != c.want {
 			t.Errorf("%s: %v, not %v", c.Description, err, c.want)
@@ -203,7 +178,7 @@ func TestTheReferenceRefusesEachRefusedCase(t *testing.T) {
 // The installation's chain checks; its refused exports are refused because of their installation
 // fields.
 func TestTheReferenceChecksTheInstallationsChain(t *testing.T) {
-	key, in := testKey(t), audit().Installation
+	key, in := firstKey, audit().Installation
 	if err := checkExport(key, nil, in.Chain.Entries, in.Chain.Head); err != nil {
 		t.Errorf("the installation's chain: %v", err)
 	}
@@ -257,10 +232,27 @@ func TestTheSignedVectorsReadAsTheContractSays(t *testing.T) {
 // An export after a restore that starts anywhere but where audit.md says is refused: the first
 // entry's prev is then confirmed by nothing.
 func TestAnExportAfterARestoreStartsWhereTheContractSays(t *testing.T) {
-	key, c := testKey(t), audit().Restored[0]
+	key, c := firstKey, audit().Restored[0]
 	for _, from := range []int{2, 4} {
 		if err := checkExport(key, &c.Before, c.Entries[from:], c.Head); err != errChain {
 			t.Errorf("from entry %d: %v", from+1, err)
 		}
+	}
+}
+
+// A rotation checks only with its next key's algorithm in the bytes, to a key of an algorithm the
+// checker implements, in that algorithm's form; the head the next key signs checks with it alone.
+func TestTheReferenceRefusesEachRefusedRotation(t *testing.T) {
+	r := audit().Rotation
+	if r.Key.Algorithm == firstKey.Algorithm {
+		t.Error("the rotation is to a key of the same algorithm")
+	}
+	for _, c := range r.Refused {
+		if err := checkRotation(firstKey, c.Key, c.Signature); err == nil {
+			t.Errorf("%s: taken in", c.Description)
+		}
+	}
+	if checkHead(firstKey, r.Head) == nil {
+		t.Error("the next key's head checks with the first key")
 	}
 }

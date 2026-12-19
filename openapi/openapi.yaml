@@ -1024,10 +1024,16 @@ paths:
                       required: [id, algorithm, public_key, since]
                       properties:
                         id: { type: string }
-                        algorithm: { const: ecdsa-p256-sha256 }
+                        algorithm:
+                          type: string
+                          description: >
+                            The key's algorithm, `ecdsa-p256-sha256` or `ed25519` in version 1,
+                            which its public key, the heads it signs and the rotation it signs take
+                            the form of (formats/README.md, "Signatures"). A checker refuses a key
+                            of an algorithm it does not implement, and what it signed.
                         public_key:
                           type: string
-                          description: The uncompressed point, base64url.
+                          description: The public key in its algorithm's form, base64url.
                         since: { type: string, format: date-time }
                         until: { type: string, format: date-time }
                         rotated_from:
@@ -1035,7 +1041,7 @@ paths:
                           description: The key it replaced, which signed it (formats/audit.md, "Rotating the signing key").
                         rotation_signature:
                           type: string
-                          description: The retiring key's signature of the rotation's bytes, ASN.1 DER, base64url.
+                          description: The retiring key's signature of the rotation's bytes, in the retiring key's algorithm's form, base64url.
 
 components:
   securitySchemes:
@@ -1670,4 +1676,4 @@ components:
         restores: { type: integer, minimum: 0, description: "The chain's count of accepted restores (formats/audit.md)." }
         signed_at: { type: string }
         key_id: { type: string }
-        signature: { type: string, description: "ECDSA P-256 over SHA-256 of the head's bytes, ASN.1 DER, base64url." }
+        signature: { type: string, description: "The signature of the head's bytes by the key key_id names, in its algorithm's form (formats/README.md, \"Signatures\"), base64url." }

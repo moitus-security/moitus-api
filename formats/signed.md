@@ -2,8 +2,9 @@
 
 moitus gives a self-hosted installation two documents it checks without calling moitus, so an
 installation with no internet access works: its **licence** and each **release** it installs or
-updates to. Both are signed by moitus with Ed25519 and carried in the same envelope; the keys that
-check them are built into `moitus`, the installation's command.
+updates to. Both are signed by moitus, each with a key in that key's algorithm (README.md,
+"Signatures"), and carried in the same envelope; the keys that check them are built into `moitus`,
+the installation's command.
 
 ## The envelope
 
@@ -15,7 +16,7 @@ A signed document is one JSON object, in a file of its own:
   "kind": "licence",
   "key_id": "moitus-licence-1",
   "payload": "<base64url, no padding: the document's JSON, as signed>",
-  "signature": "<base64url, no padding: 64 bytes>"
+  "signature": "<base64url, no padding: in the form of the key's algorithm>"
 }
 ```
 
@@ -25,7 +26,7 @@ A signed document is one JSON object, in a file of its own:
 | `kind` | `licence` or `release` |
 | `key_id` | the key that signed it: 1 to 64 characters of `a-z`, `0-9`, `.`, `_`, `-` |
 | `payload` | the document's bytes, exactly as signed: UTF-8 JSON, at most 1 MiB |
-| `signature` | Ed25519 (RFC 8032) by that key over the bytes below |
+| `signature` | by that key, in its algorithm (README.md, "Signatures"), of the bytes below |
 
 ```
 signed bytes = binding("signed-document", kind, key_id, SHA-256(payload))
@@ -41,20 +42,23 @@ licence's signature never checks as a release's; each key signs one kind only.
   that keeps the last of two keys would read what another reader does not).
 - base64url: the URL-safe alphabet, no padding, no other character, and the unused low bits of
   the last character zero, so each value has exactly one encoding.
-- Ed25519: verified as RFC 8032, section 5.1.7, says: R a canonical encoding of a point, and S
-  below the group's order L; a signature with S + L is refused. The public keys are moitus's own,
-  built into `moitus`, never read from a file.
+- The signature: in the form of its key's algorithm, and checked in that algorithm alone
+  (README.md, "Signatures"): the envelope names no algorithm. The public keys are moitus's own,
+  each with its algorithm, built into `moitus`, never read from a file.
 
-A reader checks the envelope before it reads the payload, and refuses with the names of
-README.md:
+A reader checks the envelope before it reads the payload, in this order, and refuses at the first
+that fails with the names of README.md:
 
-- `unknown_format`: not this envelope (another `format`, another `kind` than the one it expects, a
-  field missing or of another type);
-- `malformed`: a field out of range (a `key_id` of other characters, base64url that is not strict,
-  a signature of another length than 64 bytes, a payload over 1 MiB), any field the envelope does
-  not define, a key twice;
-- `does_not_open`: a key it does not know for that kind, a key the installation retired (below),
-  or a signature that does not check.
+1. `unknown_format`: not this envelope: a `format` other than `moitus-signed/1`, or a `kind` other
+   than the one it expects (either missing or of another type included);
+2. `malformed`: any other field missing, of another type or out of range (a `key_id` of other
+   characters, base64url that is not strict, a payload over 1 MiB), any field the envelope does
+   not define, a key twice;
+3. `does_not_open`: a key the installation retired (below), or a key it does not know for that
+   kind;
+4. `malformed`: a signature not of its key's algorithm's form (an Ed25519 signature of another
+   length than 64 bytes; an ECDSA one that is not strict DER);
+5. `does_not_open`: a signature that does not check with that key.
 
 Only then does it read the payload, which carries its own `format` and is refused the same way:
 `unknown_format` for another payload format, `malformed` for a field missing, of another type or
@@ -62,10 +66,11 @@ out of range, or one it does not define. A field is never ignored.
 
 ## The keys
 
-moitus's keys that sign licences and releases are Ed25519, kept in a key store and never out of
-it. Each `moitus` release carries the public keys it trusts, each with its id and the one kind it
-checks. A new key is first shipped in a release (signed by the key before it), and only then used:
-an installation takes a new key only from a release it checked.
+moitus's keys that sign licences and releases are kept in a key store and never out of it. Each
+`moitus` release carries the public keys it trusts, each with its id, its algorithm and the one
+kind it checks. A new key, of the same algorithm or another, is first shipped in a release (signed
+by the key before it), and only then used: an installation takes a new key only from a release it
+checked.
 
 **Retiring a key.** A release names in `retired_keys` every key moitus no longer signs with, of
 either kind: a retired id is never used again. An installation keeps every retired id it has
@@ -161,10 +166,15 @@ whose file's SHA-256 the installation's chain already records (`installation.ins
 
 ## Test vectors
 
-`vectors/signed.json`: the test keys (`keys`: id, kind, public key); licences that check
-(`licences`), each with the times and regions at which it is in force or not (`at`); releases
-that check (`releases`), one of them retiring a key and one with its notes at their longest
-(64 KiB), so its payload is over 65,535 bytes; and envelopes and payloads every reader refuses,
-each with its name (`invalid`): among them a key twice, base64url with unused bits set, a
-signature with S + L, notes over 64 KiB, and a file signed by a retired key. Every key in the vectors is a test key and signs nothing real; Ed25519 is
-deterministic, so the vectors' signatures are the same on every run.
+`vectors/signed.json`: the test keys (`keys`: id, kind, algorithm, public key), a licence key in
+each algorithm among them; licences that check (`licences`), one signed by each licence key, each
+with the times and regions at which it is in force or not (`at`); releases that check (`releases`),
+one of them retiring a key and one with its notes at their longest (64 KiB), so its payload is over
+65,535 bytes; and envelopes and payloads every reader refuses, each with its name (`invalid`): among
+them a key twice, base64url with unused bits set, an Ed25519 signature with S + L, one of 64 bytes
+under an ECDSA key's id, one of 63 bytes under a key the reader does not know; an ECDSA signature
+with n − s, as r and s side by side, with a byte after its DER, with a needless leading zero, with a
+third INTEGER, with its length in the long form, with r zero, s zero, r + n, s of n, an r without
+its 0x00 so that it reads as negative, and one under an Ed25519 key's id; notes over 64 KiB, and a
+file signed by a retired key. Every key in the vectors is a test key and signs nothing real; Ed25519
+and ECDSA as RFC 6979 signs are deterministic, so the vectors' signatures are the same on every run.

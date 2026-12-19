@@ -2,8 +2,9 @@ package main
 
 import (
 	"bytes"
-	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/sha256"
+	"encoding/asn1"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -24,17 +25,18 @@ func signedBytes(kind, keyID string, payload []byte) []byte {
 	return binding("signed-document", []byte(kind), []byte(keyID), digest[:])
 }
 
-// signedKey is a key moitus signs one kind of document with.
+// signedKey is a key moitus signs one kind of document with, in its algorithm.
 type signedKey struct {
 	ID        string `json:"id"`
 	Kind      string `json:"kind"`
-	PublicKey string `json:"public_key"` // hex, 32 bytes
-	private   ed25519.PrivateKey
+	Algorithm string `json:"algorithm"`
+	PublicKey string `json:"public_key"` // hex, in its algorithm's form
+	private   testSigner
 }
 
-func newSignedKey(id, kind string) signedKey {
-	priv := ed25519.NewKeyFromSeed(fixed("signing key "+id, 32))
-	return signedKey{ID: id, Kind: kind, PublicKey: hx(priv.Public().(ed25519.PublicKey)), private: priv}
+func newSignedKey(id, kind, algorithm string) signedKey {
+	s := newTestSigner(algorithm, "signing key "+id)
+	return signedKey{ID: id, Kind: kind, Algorithm: algorithm, PublicKey: hx(s.public()), private: s}
 }
 
 // envelope is a signed document's file.
@@ -48,7 +50,7 @@ type envelope struct {
 
 // seal signs a payload into its file: the envelope, as JSON, indented, with its line end.
 func seal(k signedKey, kind string, payload []byte) string {
-	sig := ed25519.Sign(k.private, signedBytes(kind, k.ID, payload))
+	sig := k.private.sign(signedBytes(kind, k.ID, payload))
 	return string(encode(envelope{"moitus-signed/1", kind, k.ID, b64.EncodeToString(payload), b64.EncodeToString(sig)}))
 }
 
@@ -164,7 +166,7 @@ func openSigned(keys []signedKey, retired []string, kind string, file []byte) ([
 		return nil, "", errMalformed
 	}
 	sig, err := strictB64.DecodeString(e.Signature)
-	if err != nil || len(sig) != ed25519.SignatureSize {
+	if err != nil {
 		return nil, "", errMalformed
 	}
 	if slices.Contains(retired, e.KeyID) {
@@ -174,9 +176,12 @@ func openSigned(keys []signedKey, retired []string, kind string, file []byte) ([
 		if k.ID != e.KeyID || k.Kind != kind {
 			continue
 		}
-		// crypto/ed25519 verifies as RFC 8032, 5.1.7: S below L, and R compared as encoded.
-		public := ed25519.PublicKey(unhexN(k.PublicKey, ed25519.PublicKeySize))
-		if !ed25519.Verify(public, signedBytes(kind, e.KeyID, payload), sig) {
+		public, _ := hex.DecodeString(k.PublicKey)
+		switch verify(k.Algorithm, public, signedBytes(kind, e.KeyID, payload), sig) {
+		case nil:
+		case errForm:
+			return nil, "", errMalformed
+		default:
 			return nil, "", errDoesNotOpen
 		}
 		if err := noDuplicates(payload); err != nil {
@@ -456,9 +461,10 @@ type signedVectors struct {
 }
 
 var (
-	licenceKey    = newSignedKey("test-licence-1", "licence")
-	releaseKey    = newSignedKey("test-release-1", "release")
-	oldReleaseKey = newSignedKey("test-release-0", "release") // retired by the third release
+	licenceKey     = newSignedKey("test-licence-1", "licence", algEd25519)
+	p256LicenceKey = newSignedKey("test-licence-2", "licence", algP256)
+	releaseKey     = newSignedKey("test-release-1", "release", algEd25519)
+	oldReleaseKey  = newSignedKey("test-release-0", "release", algEd25519) // retired by the third release
 )
 
 func payload(v any) []byte {
@@ -520,16 +526,21 @@ var (
 )
 
 func signed() signedVectors {
-	v := signedVectors{Keys: []signedKey{licenceKey, releaseKey, oldReleaseKey}}
+	v := signedVectors{Keys: []signedKey{licenceKey, p256LicenceKey, releaseKey, oldReleaseKey}}
 	file := seal(licenceKey, "licence", payload(exampleLicence))
-	v.Licences = []licenceCase{{"a licence for one installation in one region, for a year", file, exampleLicence, []licenceAt{
+	at := []licenceAt{
 		{"2026-11-30T23:59:59.999Z", exampleLicence.Installation, "us", false},
 		{"2026-12-01T00:00:00.000Z", exampleLicence.Installation, "us", true},
 		{"2027-11-30T23:59:59.999Z", exampleLicence.Installation, "us", true},
 		{"2027-12-01T00:00:00.000Z", exampleLicence.Installation, "us", false},
 		{"2027-01-01T00:00:00.000Z", exampleLicence.Installation, "eu", false},
 		{"2027-01-01T00:00:00.000Z", "ins_000000000000000000aa", "us", false},
-	}}}
+	}
+	p256File := seal(p256LicenceKey, "licence", payload(exampleLicence))
+	v.Licences = []licenceCase{
+		{"a licence for one installation in one region, for a year", file, exampleLicence, at},
+		{"the same licence signed by an ECDSA P-256 key", p256File, exampleLicence, at},
+	}
 	for _, r := range []struct {
 		desc string
 		rel  release
@@ -540,12 +551,12 @@ func signed() signedVectors {
 		f := seal(releaseKey, "release", payload(r.rel))
 		v.Releases = append(v.Releases, releaseCase{r.desc, f, fileSHA256(f), r.rel})
 	}
-	v.Invalid = invalid(file, v.Releases[0].File)
+	v.Invalid = invalid(file, p256File, v.Releases[0].File)
 	return v
 }
 
 // invalid are the files every reader refuses, each with its name.
-func invalid(licenceFile, releaseFile string) []invalidCase {
+func invalid(licenceFile, p256File, releaseFile string) []invalidCase {
 	var out []invalidCase
 	add := func(desc, kind, file string, err error) {
 		out = append(out, invalidCase{desc, kind, nil, file, err.Error()})
@@ -563,7 +574,7 @@ func invalid(licenceFile, releaseFile string) []invalidCase {
 	add("a field missing", "licence", envelopeWith(func(m map[string]any) { delete(m, "signature") }), errMalformed)
 	add("a key id of other characters", "licence", envelopeWith(func(m map[string]any) { m["key_id"] = "Test Licence 1" }), errMalformed)
 	add("a payload in padded base64", "licence", envelopeWith(func(m map[string]any) { m["payload"] = e.Payload + "==" }), errMalformed)
-	add("a signature of 63 bytes", "licence", envelopeWith(func(m map[string]any) {
+	add("an Ed25519 signature of 63 bytes", "licence", envelopeWith(func(m map[string]any) {
 		sig, _ := b64.DecodeString(e.Signature)
 		m["signature"] = b64.EncodeToString(sig[:63])
 	}), errMalformed)
@@ -572,11 +583,64 @@ func invalid(licenceFile, releaseFile string) []invalidCase {
 	add("a signature in base64url with its unused bits set", "licence", envelopeWith(func(m map[string]any) {
 		m["signature"] = setUnusedBits(e.Signature)
 	}), errMalformed)
-	add("a signature with S + L, the same signature but for its encoding", "licence", envelopeWith(func(m map[string]any) {
+	add("an Ed25519 signature with S + L, the same signature but for its encoding", "licence", envelopeWith(func(m map[string]any) {
 		sig, _ := b64.DecodeString(e.Signature)
 		m["signature"] = b64.EncodeToString(plusL(sig))
 	}), errDoesNotOpen)
+	var p envelope
+	json.Unmarshal([]byte(p256File), &p)
+	p256With := func(change func([]byte) []byte) string {
+		sig, _ := b64.DecodeString(p.Signature)
+		m := map[string]any{"format": p.Format, "kind": p.Kind, "key_id": p.KeyID, "payload": p.Payload,
+			"signature": b64.EncodeToString(change(sig))}
+		return string(encode(m))
+	}
+	add("an ECDSA signature with n - s, the same signature but for its encoding", "licence", p256With(func(sig []byte) []byte {
+		r, s := derParts(sig)
+		return der(r, new(big.Int).Sub(elliptic.P256().Params().N, s))
+	}), errDoesNotOpen)
+	add("an ECDSA signature as r and s side by side, 64 bytes, not DER", "licence", p256With(func(sig []byte) []byte {
+		r, s := derParts(sig)
+		return append(r.FillBytes(make([]byte, 32)), s.FillBytes(make([]byte, 32))...)
+	}), errMalformed)
+	add("an ECDSA signature with a byte after its DER", "licence", p256With(func(sig []byte) []byte { return append(sig, 0) }), errMalformed)
+	add("an ECDSA signature whose r has a needless leading zero byte", "licence", p256With(func(sig []byte) []byte {
+		r := sig[4 : 4+sig[3]]
+		long := append([]byte{0x02, byte(len(r) + 1), 0x00}, r...)
+		rest := sig[4+sig[3]:]
+		body := append(long, rest...)
+		return append([]byte{0x30, byte(len(body))}, body...)
+	}), errMalformed)
+	add("an ECDSA signature under the id of an Ed25519 key", "licence", envelopeWith(func(m map[string]any) { m["signature"] = p.Signature }), errMalformed)
 	add("a key it does not know", "licence", envelopeWith(func(m map[string]any) { m["key_id"] = "test-licence-9" }), errDoesNotOpen)
+	add("an ECDSA signature with a third INTEGER inside its SEQUENCE", "licence", p256With(func(sig []byte) []byte {
+		r, s := derParts(sig)
+		b, _ := asn1.Marshal(struct{ R, S, X *big.Int }{r, s, big.NewInt(1)})
+		return b
+	}), errMalformed)
+	add("an ECDSA signature whose SEQUENCE length is in the long form", "licence", p256With(func(sig []byte) []byte {
+		return append([]byte{0x30, 0x81, sig[1]}, sig[2:]...)
+	}), errMalformed)
+	n := elliptic.P256().Params().N
+	for _, c := range []struct {
+		desc string
+		with func(r, s *big.Int) (*big.Int, *big.Int)
+	}{
+		{"an ECDSA signature with r zero", func(r, s *big.Int) (*big.Int, *big.Int) { return big.NewInt(0), s }},
+		{"an ECDSA signature with s zero", func(r, s *big.Int) (*big.Int, *big.Int) { return r, big.NewInt(0) }},
+		{"an ECDSA signature with r + n", func(r, s *big.Int) (*big.Int, *big.Int) { return new(big.Int).Add(r, n), s }},
+		{"an ECDSA signature with s of n", func(r, s *big.Int) (*big.Int, *big.Int) { return r, new(big.Int).Set(n) }},
+	} {
+		add(c.desc, "licence", p256With(func(sig []byte) []byte { return der(c.with(derParts(sig))) }), errDoesNotOpen)
+	}
+	add("an ECDSA signature whose r lacks its 0x00 pad, so reads as negative", "licence", unpadded(), errDoesNotOpen)
+	edSig, _ := b64.DecodeString(e.Signature)
+	add("an Ed25519 signature of 64 bytes under the id of an ECDSA key", "licence", envelopeWith(func(m map[string]any) {
+		m["key_id"] = p256LicenceKey.ID
+	}), errMalformed)
+	add("an Ed25519 signature of 63 bytes under a key it does not know", "licence", envelopeWith(func(m map[string]any) {
+		m["key_id"], m["signature"] = "test-licence-9", b64.EncodeToString(edSig[:63])
+	}), errDoesNotOpen)
 	add("a licence signed with the release key", "licence", seal(withKind(releaseKey, "licence"), "licence", payload(exampleLicence)), errDoesNotOpen)
 	changed := exampleLicence
 	changed.EndsAt = "2099-12-01T00:00:00.000Z"
@@ -634,6 +698,28 @@ func invalid(licenceFile, releaseFile string) []invalidCase {
 	return out
 }
 
+// unpadded is a licence signed by the ECDSA key whose r has its top bit set, its DER r written
+// without the 0x00 that keeps it positive: read as DER, r is negative. The licence's id is
+// counted until the deterministic signature has such an r.
+func unpadded() string {
+	for i := 0; ; i++ {
+		l := exampleLicence
+		l.ID = fmt.Sprintf("lic_%020d", i)
+		file := seal(p256LicenceKey, "licence", payload(l))
+		var e envelope
+		json.Unmarshal([]byte(file), &e)
+		sig, _ := b64.DecodeString(e.Signature)
+		r, s := derParts(sig)
+		if r.BitLen() < 256 {
+			continue
+		}
+		rb := r.Bytes()
+		body := append(append([]byte{0x02, byte(len(rb))}, rb...), der(big.NewInt(1), s)[5:]...)
+		e.Signature = b64.EncodeToString(append([]byte{0x30, byte(len(body))}, body...))
+		return string(encode(e))
+	}
+}
+
 // setUnusedBits gives a base64url value whose last character has its unused low bits set: the
 // same bytes to a lax reader, refused by a strict one.
 func setUnusedBits(s string) string {
@@ -655,11 +741,3 @@ func plusL(sig []byte) []byte {
 }
 
 func withKind(k signedKey, kind string) signedKey { k.Kind = kind; return k }
-
-func unhexN(s string, n int) []byte {
-	b, err := hex.DecodeString(s)
-	if err != nil || len(b) != n {
-		panic(fmt.Sprintf("%d bytes of hex: %q", n, s))
-	}
-	return b
-}

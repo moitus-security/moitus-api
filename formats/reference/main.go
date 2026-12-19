@@ -2,16 +2,17 @@
 package main
 
 import (
-	"crypto"
-	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/sha256"
+	"encoding/asn1"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math/big"
 	"os"
 	"path/filepath"
+	"strings"
 
 	installvectors "github.com/moitus-security/moitus-api/install/vectors"
 )
@@ -360,9 +361,18 @@ type chainJSON struct {
 	Head        headJSON `json:"head"`
 }
 
+// keyJSON is a key that signs heads, as GET /v1/audit/keys publishes it (its public key in hex here).
+type keyJSON struct {
+	ID          string `json:"id"`
+	Algorithm   string `json:"algorithm"`
+	PublicKey   string `json:"public_key"`
+	Since       string `json:"since"`
+	RotatedFrom string `json:"rotated_from,omitempty"`
+}
+
 type auditVectors struct {
-	PublicKey string      `json:"public_key"`
-	Chains    []chainJSON `json:"chains"`
+	Key    keyJSON     `json:"key"`
+	Chains []chainJSON `json:"chains"`
 	// The organisation chain's first entry, as another account's: another hash.
 	OtherAccount struct {
 		Entry Entry `json:"entry"`
@@ -398,48 +408,85 @@ type restoreJSON struct {
 	Before      headJSON `json:"before"`
 }
 
+// A rotation: the next key, the bytes the retiring key signed and its signature. Refused are
+// rotations every checker refuses; head is a head the next key signed.
 type rotationJSON struct {
-	Key struct {
-		ID          string `json:"id"`
-		Algorithm   string `json:"algorithm"`
-		PublicKey   string `json:"public_key"`
-		Since       string `json:"since"`
-		RotatedFrom string `json:"rotated_from"`
-	} `json:"key"`
-	Bytes     string `json:"bytes"`
-	Signature string `json:"signature"`
+	Key       keyJSON               `json:"key"`
+	Bytes     string                `json:"bytes"`
+	Signature string                `json:"signature"`
+	Head      headJSON              `json:"head"`
+	Refused   []refusedRotationJSON `json:"refused"`
 }
 
-// The next key of the rotation vector, a test key too.
-var nextAuditKey = fixed("audit signing key 2", 32)
+type refusedRotationJSON struct {
+	Description string  `json:"description"`
+	Key         keyJSON `json:"key"`
+	Bytes       string  `json:"bytes"`
+	Signature   string  `json:"signature"`
+}
 
-func rotation(retiring *ecdsa.PrivateKey) rotationJSON {
-	next, err := ecdsa.ParseRawPrivateKey(elliptic.P256(), nextAuditKey)
-	if err != nil {
-		panic(err)
+// The audit vectors' keys, published here so their signatures can be checked: they sign nothing
+// else. The first is ECDSA P-256; the next, which it rotates to, Ed25519.
+var (
+	auditKey     = newTestSigner(algP256, "audit signing key")
+	nextAuditKey = newTestSigner(algEd25519, "audit signing key 2")
+	firstKey     = keyJSON{ID: "test-audit-1", Algorithm: algP256, PublicKey: hx(auditKey.public()), Since: "2026-12-01T00:00:00.000Z"}
+	nextKey      = keyJSON{ID: "test-audit-2", Algorithm: algEd25519, PublicKey: hx(nextAuditKey.public()),
+		Since: "2026-12-03T00:00:00.000Z", RotatedFrom: "test-audit-1"}
+)
+
+// rotated is next's rotation from test-audit-1: the bytes it covers, as the format writes them,
+// and test-audit-1's signature of them.
+func rotated(next keyJSON) (string, string) {
+	public, _ := hex.DecodeString(next.PublicKey)
+	b := rotationBytes(next.RotatedFrom, next.ID, next.Algorithm, public, next.Since)
+	return hx(b), hx(auditKey.sign(b))
+}
+
+func rotation(organisation chainJSON) rotationJSON {
+	r := rotationJSON{Key: nextKey}
+	r.Bytes, r.Signature = rotated(nextKey)
+	head := organisation.Head
+	head.SignedAt, head.KeyID = "2026-12-03T10:00:00.000Z", nextKey.ID
+	r.Head = signHead(head, nextAuditKey)
+
+	// Signed over the bytes without the next key's algorithm: a checker that leaves it out of
+	// the bytes would take the key as of any algorithm.
+	public, _ := hex.DecodeString(nextKey.PublicKey)
+	unbound := binding("audit-key-rotation", []byte(nextKey.RotatedFrom), []byte(nextKey.ID), public, []byte(nextKey.Since))
+	none := nextKey
+	none.Algorithm = "none"
+	long := nextKey
+	long.PublicKey += "00"
+	signedFor := func(desc string, k keyJSON) refusedRotationJSON {
+		b, sig := rotated(k)
+		return refusedRotationJSON{desc, k, b, sig}
 	}
-	pub, err := next.PublicKey.Bytes()
-	if err != nil {
-		panic(err)
+	withKey := func(algorithm, public string) keyJSON {
+		k := nextKey
+		k.Algorithm, k.PublicKey = algorithm, public
+		return k
 	}
-	var r rotationJSON
-	r.Key.ID, r.Key.Algorithm, r.Key.PublicKey, r.Key.Since, r.Key.RotatedFrom = "test-audit-2", "ecdsa-p256-sha256", hx(pub), "2026-12-03T00:00:00.000Z", "test-audit-1"
-	b := rotationBytes(r.Key.RotatedFrom, r.Key.ID, pub, r.Key.Since)
-	r.Bytes = hx(b)
-	digest := sha256.Sum256(b)
-	sig, err := retiring.Sign(nil, digest[:], crypto.SHA256) // RFC 6979: the same bytes on every run
-	if err != nil {
-		panic(err)
+	firstPublic, _ := hex.DecodeString(firstKey.PublicKey)
+	offCurve := append([]byte(nil), firstPublic...)
+	offCurve[64] ^= 1
+	republished := firstKey
+	republished.Algorithm = algEd25519
+	r.Refused = []refusedRotationJSON{
+		{"a rotation signed over bytes that do not name the next key's algorithm", nextKey, hx(unbound), hx(auditKey.sign(unbound))},
+		signedFor("a rotation to a key of an algorithm no checker implements, none", none),
+		signedFor("a rotation to an Ed25519 key of 33 bytes", long),
+		signedFor("a rotation to the Ed25519 identity, a key of small order", withKey(algEd25519, "01"+strings.Repeat("00", 31))),
+		signedFor("a rotation to an Ed25519 key in a non-canonical encoding, y + p", withKey(algEd25519, "f0"+strings.Repeat("ff", 30)+"7f")),
+		signedFor("a rotation to a P-256 key in its compressed form", withKey(algP256, hx(elliptic.MarshalCompressed(elliptic.P256(), auditKey.ec.X, auditKey.ec.Y)))),
+		signedFor("a rotation to a P-256 point off the curve", withKey(algP256, hx(offCurve))),
+		signedFor("a rotation to the P-256 point at infinity", withKey(algP256, "00")),
+		{"the pinned key published again under another algorithm", republished, "", ""},
 	}
-	r.Signature = hx(sig)
 	return r
 }
 
-// The audit vectors' signing key, published here so the signature can be checked: it signs
-// nothing else.
-var auditKey = fixed("audit signing key", 32)
-
-func chain(desc string, account, organisation string, es []Entry, restores uint64, signedAt string, priv *ecdsa.PrivateKey) chainJSON {
+func chain(desc string, account, organisation string, es []Entry, restores uint64, signedAt string, priv testSigner) chainJSON {
 	prev := make([]byte, 32)
 	for i := range es {
 		es[i].Region, es[i].Account, es[i].Organisation, es[i].Environment = acme.Region, account, organisation, acme.Environment
@@ -453,15 +500,10 @@ func chain(desc string, account, organisation string, es []Entry, restores uint6
 }
 
 // signHead writes a head's bytes and signs them.
-func signHead(head headJSON, priv *ecdsa.PrivateKey) headJSON {
+func signHead(head headJSON, priv testSigner) headJSON {
 	b := headBytes(head.Region, head.Account, head.Organisation, head.Environment, head.Seq, unhex32(head.Hash), head.Restores, head.SignedAt, head.KeyID)
 	head.Bytes = hx(b)
-	digest := sha256.Sum256(b)
-	sig, err := priv.Sign(nil, digest[:], crypto.SHA256) // RFC 6979: the same bytes on every run
-	if err != nil {
-		panic(err)
-	}
-	head.Signature = hx(sig)
+	head.Signature = hx(priv.sign(b))
 	return head
 }
 
@@ -471,14 +513,7 @@ func audit() auditVectors {
 		return b64.EncodeToString(sealValue(nameKey, nameKeyID, fixed(nonce, 12), acme, "moitus.audit.object", auditObject(name, sha)))
 	}
 	recording := sealed("nonce recording", "calls/2026/12/c-7f3a.wav", fixed("recording", 32))
-	priv, err := ecdsa.ParseRawPrivateKey(elliptic.P256(), auditKey)
-	if err != nil {
-		panic(err)
-	}
-	pub, err := priv.PublicKey.Bytes()
-	if err != nil {
-		panic(err)
-	}
+	priv := auditKey
 	organisation := chain("an organisation's chain in one region", acme.Account, acme.Organisation, []Entry{
 		{Seq: 1, At: "2026-12-02T09:00:00.000Z", Type: "subject.create", Result: "ok", Caller: "MOLQ4X7K2W6E3R5T2Y6U", RequestID: "req_01", Subject: acme.Subject, KeyVersion: 1},
 		{Seq: 2, At: "2026-12-02T09:00:01.250Z", Type: "object.write", Result: "ok", Caller: "MOLQ4X7K2W6E3R5T2Y6U", RequestID: "req_02", Subject: acme.Subject, KeyVersion: 1, Bucket: "acme-calls", Object: recording},
@@ -490,12 +525,12 @@ func audit() auditVectors {
 		{Seq: 1, At: "2026-12-02T08:00:00.000Z", Type: "organisation.create", Result: "ok", Caller: "MOLZ5C3V7B2N4M6K3J7H", RequestID: "req_a1"},
 		{Seq: 2, At: "2026-12-02T08:01:00.000Z", Type: "access_key.create", Result: "ok", Caller: "MOLZ5C3V7B2N4M6K3J7H", RequestID: "req_a2"},
 	}, 0, "2026-12-02T10:00:00.000Z", priv)
-	v := auditVectors{PublicKey: hx(pub), Chains: []chainJSON{organisation, account}}
+	v := auditVectors{Key: firstKey, Chains: []chainJSON{organisation, account}}
 	other := organisation.Entries[0]
 	other.Account = "acc_3q8w1e6r9t2y5u4i7o0p"
 	other.Hash = hx(entryHash(other, make([]byte, 32)))
 	v.OtherAccount.Entry = other
-	v.Rotation = rotation(priv)
+	v.Rotation = rotation(organisation)
 	v.Restored = restores(organisation, account, priv)
 	v.Refused = refused(organisation, v.Restored[0], priv)
 	v.Installation = installation(priv)
@@ -521,7 +556,7 @@ func configSHA256(i int) string {
 }
 
 // installationChainOf chains an installation's entries in the us region and signs its head.
-func installationChainOf(desc string, es []Entry, priv *ecdsa.PrivateKey) chainJSON {
+func installationChainOf(desc string, es []Entry, priv testSigner) chainJSON {
 	prev := make([]byte, 32)
 	for i := range es {
 		es[i].Region, es[i].Account, es[i].Organisation, es[i].Environment = acme.Region, "", "", ""
@@ -533,7 +568,7 @@ func installationChainOf(desc string, es []Entry, priv *ecdsa.PrivateKey) chainJ
 	return chainJSON{desc, es, signHead(head, priv)}
 }
 
-func installation(priv *ecdsa.PrivateKey) installationJSON {
+func installation(priv testSigner) installationJSON {
 	sv := signed()
 	first, next := sv.Releases[0].SHA256, sv.Releases[1].SHA256
 	// An earlier licence at install, then the vectors' licence taken in; the example
@@ -583,7 +618,7 @@ func changed(es []Entry) []Entry {
 	return out
 }
 
-func refused(organisation chainJSON, first restoreJSON, priv *ecdsa.PrivateKey) []refusedJSON {
+func refused(organisation chainJSON, first restoreJSON, priv testSigner) []refusedJSON {
 	restored := func(desc string, restores uint64, change func(*Restored), want error) refusedJSON {
 		es := changed(first.Entries)
 		if change != nil {
@@ -602,6 +637,13 @@ func refused(organisation chainJSON, first restoreJSON, priv *ecdsa.PrivateKey) 
 	lost := first.Before
 	lost.Hash = first.Entries[4].Hash
 	lost = signHead(lost, priv)
+	sig, _ := hex.DecodeString(organisation.Head.Signature)
+	r, sv := derParts(sig)
+	highS, sideBySide, third := organisation.Head, organisation.Head, organisation.Head
+	threeIntegers, _ := asn1.Marshal(struct{ R, S, X *big.Int }{r, sv, big.NewInt(1)})
+	third.Signature = hx(threeIntegers)
+	highS.Signature = hx(der(r, new(big.Int).Sub(elliptic.P256().Params().N, sv)))
+	sideBySide.Signature = hx(append(r.FillBytes(make([]byte, 32)), sv.FillBytes(make([]byte, 32))...))
 	return []refusedJSON{
 		{"a head whose count is below the last head's", &first.Head, changed(organisation.Entries), organisation.Head, errRollback},
 		restored("an audit.restored entry whose count does not rise", 0, func(r *Restored) { r.Restores = 0 }, errRestore),
@@ -612,6 +654,9 @@ func refused(organisation chainJSON, first restoreJSON, priv *ecdsa.PrivateKey) 
 		{"a head of the lost line at signed_seq with another hash than signed_hash", &lost, changed(first.Entries[3:]), first.Head, errRollback},
 		{without.Description, nil, without.Entries, without.Head, errRestore},
 		{onAnother.Description, nil, onAnother.Entries, onAnother.Head, errRestore},
+		{"a head whose ECDSA signature has n - s, the same signature but for its encoding", nil, changed(organisation.Entries), highS, errSignature},
+		{"a head whose ECDSA signature is r and s side by side, not DER", nil, changed(organisation.Entries), sideBySide, errSignature},
+		{"a head whose ECDSA signature has a third INTEGER inside its SEQUENCE", nil, changed(organisation.Entries), third, errSignature},
 	}
 }
 
@@ -626,7 +671,7 @@ func restoredEntry(seq uint64, at, requestID string, r Restored) Entry {
 	return Entry{Seq: seq, At: at, Type: "audit.restored", Result: "ok", Caller: "operator:op-17", RequestID: requestID, Restored: &r}
 }
 
-func restores(organisation, account chainJSON, priv *ecdsa.PrivateKey) []restoreJSON {
+func restores(organisation, account chainJSON, priv testSigner) []restoreJSON {
 	zero := hx(make([]byte, 32))
 	// The organisation's chain, restored from a backup taken at 09:04 that kept entries 1 to 3;
 	// the vault had kept a head at 2 and signed up to 5. One entry was written before the

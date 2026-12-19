@@ -395,8 +395,8 @@ func headBytes(region, account, organisation, environment string, seq uint64, ha
 		u64(seq), hash, u64(restores), []byte(signedAt), []byte(keyID))
 }
 
-func rotationBytes(from, id string, public []byte, since string) []byte {
-	return binding("audit-key-rotation", []byte(from), []byte(id), public, []byte(since))
+func rotationBytes(from, id, algorithm string, public []byte, since string) []byte {
+	return binding("audit-key-rotation", []byte(from), []byte(id), []byte(algorithm), public, []byte(since))
 }
 
 func gcm(key []byte) cipher.AEAD {

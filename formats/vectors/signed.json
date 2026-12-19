@@ -3,16 +3,25 @@
     {
       "id": "test-licence-1",
       "kind": "licence",
+      "algorithm": "ed25519",
       "public_key": "5ec56f8023e776f2bb31e0f834b743a488f98b0c84382a25f342220271ffba4e"
+    },
+    {
+      "id": "test-licence-2",
+      "kind": "licence",
+      "algorithm": "ecdsa-p256-sha256",
+      "public_key": "04a5efeb89317bc28fb6fe2e06714afc336acb53f683e82c68fdf185ea08e5f21820f40c3b71131d195ed138e06a8ee15f659562f5037920d1747f73e63b6a8172"
     },
     {
       "id": "test-release-1",
       "kind": "release",
+      "algorithm": "ed25519",
       "public_key": "b943e53c966d13037a36d5917e9bc4da713e114ce0609890c35d8f686e761169"
     },
     {
       "id": "test-release-0",
       "kind": "release",
+      "algorithm": "ed25519",
       "public_key": "2855ff96c5a5eb24376e9800df4bdf1c05ee980122419527006581116d360d82"
     }
   ],
@@ -20,6 +29,60 @@
     {
       "description": "a licence for one installation in one region, for a year",
       "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-1\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"wYUA5YYf6Ii7nFheOMcLVL293chUuLsqONRRLlUlfMbEPQFvPqSieds4NNkU4kPFl_qNG_MdYwfByq4W_IXPDw\"\n}\n",
+      "licence": {
+        "format": "moitus-licence/1",
+        "id": "lic_4h8k2m6q9x3c7v1w5t2b",
+        "licensee": "Example Hospital Group",
+        "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+        "regions": [
+          "us"
+        ],
+        "issued_at": "2026-12-01T00:00:00.000Z",
+        "starts_at": "2026-12-01T00:00:00.000Z",
+        "ends_at": "2027-12-01T00:00:00.000Z"
+      },
+      "at": [
+        {
+          "at": "2026-11-30T23:59:59.999Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": false
+        },
+        {
+          "at": "2026-12-01T00:00:00.000Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": true
+        },
+        {
+          "at": "2027-11-30T23:59:59.999Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": true
+        },
+        {
+          "at": "2027-12-01T00:00:00.000Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "us",
+          "in_force": false
+        },
+        {
+          "at": "2027-01-01T00:00:00.000Z",
+          "installation": "ins_7m2kq9x4c8v1w6tb3hzd",
+          "region": "eu",
+          "in_force": false
+        },
+        {
+          "at": "2027-01-01T00:00:00.000Z",
+          "installation": "ins_000000000000000000aa",
+          "region": "us",
+          "in_force": false
+        }
+      ]
+    },
+    {
+      "description": "the same licence signed by an ECDSA P-256 key",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-2\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEUCIQD1kz83hiN9xnYD3FcfJKC2UcJmjK4JLpMefRr01kJp6AIgFFxzBcJXlj6S7tDGC6OM3cZpujPPAP1a_CSoXW2UQlQ\"\n}\n",
       "licence": {
         "format": "moitus-licence/1",
         "id": "lic_4h8k2m6q9x3c7v1w5t2b",
@@ -421,7 +484,7 @@
       "error": "malformed"
     },
     {
-      "description": "a signature of 63 bytes",
+      "description": "an Ed25519 signature of 63 bytes",
       "kind": "licence",
       "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"wYUA5YYf6Ii7nFheOMcLVL293chUuLsqONRRLlUlfMbEPQFvPqSieds4NNkU4kPFl_qNG_MdYwfByq4W_IXP\"\n}\n",
       "error": "malformed"
@@ -439,15 +502,99 @@
       "error": "malformed"
     },
     {
-      "description": "a signature with S + L, the same signature but for its encoding",
+      "description": "an Ed25519 signature with S + L, the same signature but for its encoding",
       "kind": "licence",
       "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"wYUA5YYf6Ii7nFheOMcLVL293chUuLsqONRRLlUlfMaxEffLWAe10bHVK3zz2yLal_qNG_MdYwfByq4W_IXPHw\"\n}\n",
       "error": "does_not_open"
     },
     {
+      "description": "an ECDSA signature with n - s, the same signature but for its encoding",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEYCIQD1kz83hiN9xnYD3FcfJKC2UcJmjK4JLpMefRr01kJp6AIhAOujjPk9qGnCbREvOfRccyH2fUB52BahKfeVImWOzuL9\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an ECDSA signature as r and s side by side, 64 bytes, not DER",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"9ZM_N4YjfcZ2A9xXHySgtlHCZoyuCS6THn0a9NZCaegUXHMFwleWPpLu0MYLo4zdxmm6M88A_Vr8JKhdbZRCVA\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an ECDSA signature with a byte after its DER",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEUCIQD1kz83hiN9xnYD3FcfJKC2UcJmjK4JLpMefRr01kJp6AIgFFxzBcJXlj6S7tDGC6OM3cZpujPPAP1a_CSoXW2UQlQA\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an ECDSA signature whose r has a needless leading zero byte",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEYCIgAA9ZM_N4YjfcZ2A9xXHySgtlHCZoyuCS6THn0a9NZCaegCIBRccwXCV5Y-ku7QxgujjN3GabozzwD9WvwkqF1tlEJU\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an ECDSA signature under the id of an Ed25519 key",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-1\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEUCIQD1kz83hiN9xnYD3FcfJKC2UcJmjK4JLpMefRr01kJp6AIgFFxzBcJXlj6S7tDGC6OM3cZpujPPAP1a_CSoXW2UQlQ\"\n}\n",
+      "error": "malformed"
+    },
+    {
       "description": "a key it does not know",
       "kind": "licence",
       "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-9\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"wYUA5YYf6Ii7nFheOMcLVL293chUuLsqONRRLlUlfMbEPQFvPqSieds4NNkU4kPFl_qNG_MdYwfByq4W_IXPDw\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an ECDSA signature with a third INTEGER inside its SEQUENCE",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEgCIQD1kz83hiN9xnYD3FcfJKC2UcJmjK4JLpMefRr01kJp6AIgFFxzBcJXlj6S7tDGC6OM3cZpujPPAP1a_CSoXW2UQlQCAQE\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an ECDSA signature whose SEQUENCE length is in the long form",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MIFFAiEA9ZM_N4YjfcZ2A9xXHySgtlHCZoyuCS6THn0a9NZCaegCIBRccwXCV5Y-ku7QxgujjN3GabozzwD9WvwkqF1tlEJU\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an ECDSA signature with r zero",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MCUCAQACIBRccwXCV5Y-ku7QxgujjN3GabozzwD9WvwkqF1tlEJU\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an ECDSA signature with s zero",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MCYCIQD1kz83hiN9xnYD3FcfJKC2UcJmjK4JLpMefRr01kJp6AIBAA\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an ECDSA signature with r + n",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEUCIQH1kz82hiN9x3YD3FcfJKC2DqlhOlUgzRgSNuW30qWPOQIgFFxzBcJXlj6S7tDGC6OM3cZpujPPAP1a_CSoXW2UQlQ\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an ECDSA signature with s of n",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEYCIQD1kz83hiN9xnYD3FcfJKC2UcJmjK4JLpMefRr01kJp6AIhAP____8AAAAA__________-85vqtpxeehPO5ysL8YyVR\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an ECDSA signature whose r lacks its 0x00 pad, so reads as negative",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"kind\": \"licence\",\n  \"key_id\": \"test-licence-2\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfMDAwMDAwMDAwMDAwMDAwMDAwMDMiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"MEQCIPfrJpKKxgDFwiux9EfsmdWUTYIhhQ090NFmKMaKAojvAiBZvzs-TM33G_RMb7jW0nPGcWQelXozjpGS2WvwT9-iJQ\"\n}\n",
+      "error": "does_not_open"
+    },
+    {
+      "description": "an Ed25519 signature of 64 bytes under the id of an ECDSA key",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-2\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"wYUA5YYf6Ii7nFheOMcLVL293chUuLsqONRRLlUlfMbEPQFvPqSieds4NNkU4kPFl_qNG_MdYwfByq4W_IXPDw\"\n}\n",
+      "error": "malformed"
+    },
+    {
+      "description": "an Ed25519 signature of 63 bytes under a key it does not know",
+      "kind": "licence",
+      "file": "{\n  \"format\": \"moitus-signed/1\",\n  \"key_id\": \"test-licence-9\",\n  \"kind\": \"licence\",\n  \"payload\": \"eyJmb3JtYXQiOiJtb2l0dXMtbGljZW5jZS8xIiwiaWQiOiJsaWNfNGg4azJtNnE5eDNjN3YxdzV0MmIiLCJsaWNlbnNlZSI6IkV4YW1wbGUgSG9zcGl0YWwgR3JvdXAiLCJpbnN0YWxsYXRpb24iOiJpbnNfN20ya3E5eDRjOHYxdzZ0YjNoemQiLCJyZWdpb25zIjpbInVzIl0sImlzc3VlZF9hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsInN0YXJ0c19hdCI6IjIwMjYtMTItMDFUMDA6MDA6MDAuMDAwWiIsImVuZHNfYXQiOiIyMDI3LTEyLTAxVDAwOjAwOjAwLjAwMFoifQ\",\n  \"signature\": \"wYUA5YYf6Ii7nFheOMcLVL293chUuLsqONRRLlUlfMbEPQFvPqSieds4NNkU4kPFl_qNG_MdYwfByq4W_IXP\"\n}\n",
       "error": "does_not_open"
     },
     {

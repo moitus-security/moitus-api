@@ -29,8 +29,38 @@ read exactly these, and pass the test vectors in `vectors/`.
 - **Integers** are unsigned and big-endian. **Text** is UTF-8. **Bytes in JSON** are base64url
   without padding in the API, except hashes, which are lowercase hex as `sha256sum` prints them;
   in the vectors, every byte string is lowercase hex.
-- **Algorithms:** AES-256-GCM, HKDF-SHA256 (RFC 5869), HMAC-SHA256, SHA-256, ECDSA P-256 with
-  SHA-256; Ed25519 (RFC 8032) for what moitus itself signs (signed.md). Nothing else in version 1.
+- **Algorithms:** AES-256-GCM, HKDF-SHA256 (RFC 5869), HMAC-SHA256 and SHA-256 in what is
+  sealed (value.md, file.md, index.md): each format names them by its magic and version, and
+  another cipher is another version. A signature is in its key's algorithm (below,
+  "Signatures"). Nothing else in version 1.
+
+## Signatures
+
+What moitus signs (an audit chain's head and a signing key's rotation, audit.md; a licence and a
+release, signed.md; the head of an organisation's registry of subjects and erasures, which its home
+region's vault signs for the installation's other regions) names the key that signed it, by its id,
+and never an algorithm: the key carries its algorithm. Every list of keys a reader trusts or pins
+gives each key's `algorithm` beside its id and public key (the keys built into `moitus`, signed.md;
+the keys a region publishes for its audit heads, audit.md; the registry keys an operator pins in
+each region for another region), and the key's public bytes and every signature it makes take that
+algorithm's form. A new algorithm, a post-quantum one among them, comes as a new key in these lists,
+never as a new format.
+
+| `algorithm` | Public key | Signature of the bytes M |
+|---|---|---|
+| `ed25519` | 32 bytes (RFC 8032): the canonical encoding of a point (y below p, the same bytes when encoded again) not of small order ([8]A is not the identity) | Ed25519 of M: 64 bytes, checked as RFC 8032, section 5.1.7, says: R a canonical encoding of a point, and S below the group's order L |
+| `ecdsa-p256-sha256` | the 65-byte uncompressed point on P-256 (SEC 1, 2.3.3) | ECDSA P-256 of SHA-256(M), in strict DER: the `SEQUENCE { r INTEGER, s INTEGER }` and nothing else, nothing before or after it, the same bytes when encoded again as DER. It checks only with r and s from 1 to n − 1 and s at most (n − 1) / 2, n the curve's order: a high s does not check, and a signer that gets one gives n − s |
+
+So each signature has exactly one encoding. A reader:
+
+- checks a signature in its key's algorithm alone, never in one a document or a signature names;
+- refuses a key of an algorithm it does not implement, or whose public bytes are not of its
+  algorithm's form, and everything that key signed;
+- refuses a signature not of its key's algorithm's form (`malformed` where the format names its
+  refusals), and one that does not check (`does_not_open`): an Ed25519 signature with S + L, an
+  ECDSA one with n − s in the place of s.
+
+Every reader of version 1 implements both.
 
 ## Keys
 
@@ -105,5 +135,5 @@ key in the vectors is a test key and seals nothing real.
 | `value.json` | sealed values that open (`valid`), and ones that must be refused with the named error (`invalid`) |
 | `file.json` | sealed streams (`valid`), parts sealed apart from their header, one of them twice (`parts`), and ones to refuse (`invalid`) |
 | `index.json` | index keys and indexes, before and after the index secret rotates |
-| `audit.json` | chains of entries and their signed heads, with the public key that checks them; a key's rotation; chains after restores; exports every checker refuses (`refused`); an installation's chain |
-| `signed.json` | the test keys; licences, each in force or not at given times and regions; releases; envelopes and payloads every reader refuses |
+| `audit.json` | chains of entries and their signed heads, with the key that checks them; a key's rotation to a key of another algorithm, a head that key signed, and rotations every checker refuses; chains after restores; exports every checker refuses (`refused`); an installation's chain |
+| `signed.json` | the test keys, each with its algorithm; licences, each in force or not at given times and regions, signed in each algorithm; releases; envelopes and payloads every reader refuses |

@@ -1,8 +1,6 @@
 package main
 
 import (
-	"crypto/ecdsa"
-	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 )
@@ -17,14 +15,38 @@ var (
 	errInstallation = errors.New("an installation entry does not check")
 )
 
+// checkHead checks a head's signature with key, the key its id names, in the key's algorithm.
+func checkHead(key keyJSON, head headJSON) error {
+	if head.KeyID != key.ID {
+		return errSignature
+	}
+	b := headBytes(head.Region, head.Account, head.Organisation, head.Environment, head.Seq, unhex32(head.Hash), head.Restores, head.SignedAt, head.KeyID)
+	public, _ := hex.DecodeString(key.PublicKey)
+	sig, _ := hex.DecodeString(head.Signature)
+	return verify(key.Algorithm, public, b, sig)
+}
+
+// checkRotation takes next in through its rotation from pinned (formats/audit.md, "Checking an
+// export", 1): signed by pinned over bytes naming next's algorithm, next a key of an algorithm
+// this checker implements, in that algorithm's form.
+func checkRotation(pinned, next keyJSON, signature string) error {
+	public, _ := hex.DecodeString(next.PublicKey)
+	if next.ID == pinned.ID && (next.Algorithm != pinned.Algorithm || next.PublicKey != pinned.PublicKey) {
+		return errAlgorithm // a pinned id never changes its key nor its algorithm
+	}
+	if next.RotatedFrom != pinned.ID || !publicOK(next.Algorithm, public) {
+		return errAlgorithm
+	}
+	from, _ := hex.DecodeString(pinned.PublicKey)
+	sig, _ := hex.DecodeString(signature)
+	return verify(pinned.Algorithm, from, rotationBytes(next.RotatedFrom, next.ID, next.Algorithm, public, next.Since), sig)
+}
+
 // checkExport checks an export as formats/audit.md's "Checking an export" says, steps 2 to 6,
 // with one key already pinned: es are the export's entries from where it starts, head its signed
 // head, and last the last head checked, or nil.
-func checkExport(key *ecdsa.PublicKey, last *headJSON, es []Entry, head headJSON) error {
-	b := headBytes(head.Region, head.Account, head.Organisation, head.Environment, head.Seq, unhex32(head.Hash), head.Restores, head.SignedAt, head.KeyID)
-	sig, _ := hex.DecodeString(head.Signature)
-	d := sha256.Sum256(b)
-	if !ecdsa.VerifyASN1(key, d[:], sig) {
+func checkExport(key keyJSON, last *headJSON, es []Entry, head headJSON) error {
+	if checkHead(key, head) != nil {
 		return errSignature
 	}
 	start := head.Seq + 1
